@@ -596,3 +596,156 @@
   flex: none;
   width: 100%;
 }
+
+/* ── Amenities ───────────────────────────────────────────── */
+
+.amenityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--space-3);
+}
+
+.amenity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.amenity:hover {
+  border-color: var(--amenity-color);
+}
+
+.amenityOn {
+  background: color-mix(in srgb, var(--amenity-color) 12%, transparent);
+  border-color: color-mix(in srgb, var(--amenity-color) 50%, transparent);
+  color: var(--color-text-primary);
+}
+
+.amenityLabel {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.amenityIcon {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+}
+
+.amenityOn .amenityIcon {
+  color: var(--amenity-color);
+}
+
+.divider {
+  margin: var(--space-2) 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.customHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.customTitle {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+}
+
+.customHead .stepSubtitle {
+  margin-top: 2px;
+}
+
+.addCustomBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, #6C63FF 15%, transparent);
+  border: 1px solid color-mix(in srgb, #6C63FF 50%, transparent);
+  border-radius: var(--radius-full);
+  color: #A9A4FF;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.customEmpty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}
+
+.customList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.customChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.customChipIcon {
+  color: var(--color-gold);
+}
+
+.customRemove {
+  display: flex;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.customRemove:hover {
+  color: var(--color-error);
+}
+
+.outlineBtnWide,
+.primaryBtnWide {
+  flex: 1;
+  min-height: 44px;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.outlineBtnWide {
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.primaryBtnWide {
+  background: var(--color-gold);
+  border: 1px solid var(--color-gold);
+  color: #000;
+}
