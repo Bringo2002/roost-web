@@ -18,6 +18,7 @@ import { Icon } from '../../components/Icon/Icon';
 import { PhotosStep } from './steps/PhotosStep';
 import { BasicsStep } from './steps/BasicsStep';
 import { LocationStep } from './steps/LocationStep';
+import { AmenitiesStep } from './steps/AmenitiesStep';
 import styles from './ListProperty.module.css';
 
 /**
@@ -206,6 +207,8 @@ function ListingForm({ userId }: { userId: number }) {
           checkingGps={checkingGps}
           onCapture={captureLocation}
         />
+      ) : step === 3 ? (
+        <AmenitiesStep draft={draft} updateDraft={updateDraft} />
       ) : (
         <div className={styles.stepBody}>
           <h2 className={styles.stepTitle}>{STEP_LABELS[step]}</h2>
