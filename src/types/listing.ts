@@ -8,9 +8,10 @@ export const STEP_COUNT = STEP_LABELS.length;
 
 export const MIN_PHOTOS = 3;
 export const MAX_PHOTOS = 30;
+export const MAX_DESCRIPTION_LENGTH = 500;
 
 /** Country used until the multi-country config lands on web. */
-export const DEFAULT_COUNTRY = { code: 'KE', dialCode: '+254', currencyCode: 'KES' } as const;
+export const DEFAULT_COUNTRY = { code: 'KE', dialCode: '+254', currencyCode: 'KES', flag: '🇰🇪' } as const;
 
 export const HOUSE_TYPES = ['BEDSITTER', 'STUDIO', '1BR', '2BR', '3BR+'] as const;
 export type ListingHouseType = (typeof HOUSE_TYPES)[number];
@@ -242,8 +243,9 @@ export function generateEndorsementToken(): string {
 
 /**
  * The body for POST/PUT /api/properties. Keys, including the snake_case
- * duplicates and which ones are only present when filled in, are exactly what
- * the app sends. (The "free viewings" pledge is not sent: the backend has no
+ * duplicates and which ones are only present when filled in, are what the app
+ * sends, except that owner-endorsement details are dropped for direct owners
+ * (the form hides them, so they could only be left over from a role change). (The "free viewings" pledge is not sent: the backend has no
  * field for it, in the app or here.)
  */
 export function buildPropertyPayload(draft: ListingDraft, options: PayloadOptions): Record<string, unknown> {
@@ -302,8 +304,8 @@ export function buildPropertyPayload(draft: ListingDraft, options: PayloadOption
     caretakerLivesOnSite: draft.caretakerLivesOnSite,
     documentUrls: draft.documentUrls,
     landlordEndorsed: false,
-    ...(ownerName !== '' ? { ownerVerifyName: ownerName } : {}),
-    ...(ownerPhone !== ''
+    ...(hasManager && ownerName !== '' ? { ownerVerifyName: ownerName } : {}),
+    ...(hasManager && ownerPhone !== ''
       ? {
           ownerVerifyPhone: formatPhone(ownerPhone, country.dialCode),
           endorsementToken: draft.endorsementToken ?? generateEndorsementToken(),
