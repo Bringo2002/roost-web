@@ -19,6 +19,7 @@ import { PhotosStep } from './steps/PhotosStep';
 import { BasicsStep } from './steps/BasicsStep';
 import { LocationStep } from './steps/LocationStep';
 import { AmenitiesStep } from './steps/AmenitiesStep';
+import { ContactStep } from './steps/ContactStep';
 import styles from './ListProperty.module.css';
 
 /**
@@ -209,6 +210,8 @@ function ListingForm({ userId }: { userId: number }) {
         />
       ) : step === 3 ? (
         <AmenitiesStep draft={draft} updateDraft={updateDraft} />
+      ) : step === 4 ? (
+        <ContactStep draft={draft} updateDraft={updateDraft} errors={errors} clearError={clErr} />
       ) : (
         <div className={styles.stepBody}>
           <h2 className={styles.stepTitle}>{STEP_LABELS[step]}</h2>
