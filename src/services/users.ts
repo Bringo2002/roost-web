@@ -74,3 +74,14 @@ export async function changePassword(
 export async function becomeHost(): Promise<void> {
   await api.post('/api/auth/lister-profile');
 }
+
+/** Whether the signed-in account's phone number has been confirmed (needed to publish a listing). */
+export async function isPhoneVerified(): Promise<boolean> {
+  const me = await api.get<{ phoneVerified?: boolean }>('/api/users/me');
+  return me.phoneVerified === true;
+}
+
+/** Tells the backend the Firebase SMS check passed; it re-verifies the token itself. */
+export async function verifyPhone(idToken: string): Promise<void> {
+  await api.post('/api/users/me/verify-phone', { idToken });
+}
