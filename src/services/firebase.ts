@@ -1,5 +1,14 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, type UserCredential } from 'firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  signInWithPopup,
+  signOut,
+  type ConfirmationResult,
+  type UserCredential,
+} from 'firebase/auth';
 
 /**
  * Firebase configuration for the Roost project (roost-82903).
@@ -73,6 +82,58 @@ export async function firebaseSignOut(): Promise<void> {
     await signOut(auth);
   } catch {
     // Best-effort — doesn't block app-level logout
+  }
+}
+
+/** An SMS code that has been sent and is waiting to be confirmed. */
+export interface PhoneCodeSession {
+  /** Checks the code and returns a Firebase ID token for the verified number. */
+  confirm(code: string): Promise<string>;
+}
+
+/**
+ * Texts a 6-digit code to a full international number ("+254712345678").
+ * Firebase guards the send with an invisible reCAPTCHA attached to `recaptchaContainer`.
+ */
+export async function startPhoneVerification(
+  phoneE164: string,
+  recaptchaContainer: HTMLElement,
+): Promise<PhoneCodeSession> {
+  const verifier = new RecaptchaVerifier(auth, recaptchaContainer, { size: 'invisible' });
+  let confirmation: ConfirmationResult;
+  try {
+    confirmation = await signInWithPhoneNumber(auth, phoneE164, verifier);
+  } catch (err) {
+    verifier.clear();
+    throw err;
+  }
+  return {
+    async confirm(code: string) {
+      const credential = await confirmation.confirm(code);
+      const idToken = await credential.user.getIdToken();
+      if (!idToken) throw new Error('Could not obtain a verification token.');
+      return idToken;
+    },
+  };
+}
+
+/** Friendly text for the Firebase phone-auth errors a person can act on. */
+export function phoneAuthErrorMessage(err: unknown, fallback: string): string {
+  const code = (err as { code?: string } | null)?.code;
+  switch (code) {
+    case 'auth/invalid-phone-number':
+      return "That phone number doesn't look right. Check it and try again.";
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a few minutes and try again.';
+    case 'auth/invalid-verification-code':
+      return "That code isn't right. Check it and try again.";
+    case 'auth/code-expired':
+      return 'That code has expired. Go back and request a new one.';
+    case 'auth/captcha-check-failed':
+    case 'auth/invalid-app-credential':
+      return "Couldn't verify this browser. Refresh the page and try again.";
+    default:
+      return fallback;
   }
 }
 

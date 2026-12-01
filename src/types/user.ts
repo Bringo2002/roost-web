@@ -4,6 +4,8 @@ export interface User {
   email: string;
   role: string;
   phone?: string;
+  /** True once the number has been confirmed by SMS code. Landlords need it to publish. */
+  phoneVerified?: boolean;
   avatarUrl?: string;
   lastActiveAt?: string;
   responseTime?: string;
