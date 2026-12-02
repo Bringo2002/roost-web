@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { becomeHost } from '../../services/users';
+import { ApiError } from '../../services/api';
+import { becomeHost, isPhoneVerified } from '../../services/users';
 import { gpsVerificationFailureMessage, saveListing, verifyGps } from '../../services/listings';
 import { getVerificationFix, verificationPayload } from '../../services/location';
 import { reverseGeocodeArea } from '../../services/geocoding';
@@ -10,16 +11,21 @@ import {
   STEP_COUNT,
   STEP_LABELS,
   buildPropertyPayload,
+  parseAmount,
   shouldApplyAreaSuggestion,
   validateStep,
   type StepErrors,
 } from '../../types/listing';
+import { formatPrice } from '../../utils/format';
+import { wizardPublicationErrors } from '../../utils/publicationErrors';
 import { Icon } from '../../components/Icon/Icon';
 import { PhotosStep } from './steps/PhotosStep';
 import { BasicsStep } from './steps/BasicsStep';
 import { LocationStep } from './steps/LocationStep';
 import { AmenitiesStep } from './steps/AmenitiesStep';
 import { ContactStep } from './steps/ContactStep';
+import { ReviewStep } from './steps/ReviewStep';
+import { PublishedDialog, type PublishedListing } from './PublishedDialog';
 import styles from './ListProperty.module.css';
 
 /**
@@ -75,10 +81,12 @@ function BecomeHost({ onDone }: { onDone: () => Promise<void> }) {
 
 function ListingForm({ userId }: { userId: number }) {
   const navigate = useNavigate();
-  const { draft, listingId, step, updateDraft, setStep, setListingId } = useListingDraft(userId);
+  const { draft, listingId, step, updateDraft, setStep, setListingId, discard } = useListingDraft(userId);
   const [errors, setErrors] = useState<StepErrors>({});
   const [busy, setBusy] = useState(false);
   const [checkingGps, setCheckingGps] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [published, setPublished] = useState<PublishedListing | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = useCallback((message: string, durationMs = 4000) => {
@@ -160,6 +168,84 @@ function ListingForm({ userId }: { userId: number }) {
     }
   };
 
+  // Check every step in order (opening the first with a problem), make sure the
+  // host's phone is verified, then publish. Anything the backend still objects
+  // to is shown beside the field it belongs to.
+  const publish = async () => {
+    if (busy || publishing) return;
+    for (let s = 0; s < STEP_COUNT - 1; s++) {
+      const found = validateStep(draft, s);
+      if (Object.keys(found).length > 0) {
+        setStep(s);
+        setErrors(found);
+        window.scrollTo({ top: 0 });
+        return;
+      }
+    }
+
+    setPublishing(true);
+    try {
+      let phoneVerified = false;
+      try {
+        phoneVerified = await isPhoneVerified();
+      } catch {
+        // Can't tell: send them to verify, where the check is made again.
+      }
+      if (!phoneVerified) {
+        // The form is kept in this browser, so they pick up right here afterwards.
+        navigate('/verify-phone', { state: { returnTo: '/hosting/new/wizard' } });
+        return;
+      }
+
+      const saved = await saveListing(listingId, buildPropertyPayload(draft, { status: 'PUBLISHED' }));
+      setPublished({
+        id: saved.id,
+        title: draft.title.trim(),
+        location: draft.location.trim(),
+        price: parseAmount(draft.price) ?? 0,
+        bedrooms: draft.bedrooms,
+        imageUrl: draft.imageUrls[0],
+      });
+      discard();
+    } catch (e) {
+      if (e instanceof ApiError && e.violations.length > 0) {
+        const mapped = wizardPublicationErrors(e.violations);
+        setErrors(mapped.errors);
+        if (mapped.firstStep !== null) setStep(mapped.firstStep);
+        window.scrollTo({ top: 0 });
+        notify(
+          mapped.unplacedMessages.length === 0
+            ? 'Fix the highlighted fields to publish.'
+            : mapped.unplacedMessages.join(' '),
+          8000,
+        );
+      } else {
+        notify(`Failed to publish listing: ${e instanceof Error ? e.message : String(e)}`, 8000);
+      }
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const shareListing = async () => {
+    if (!published) return;
+    const url = `${window.location.origin}/property/${published.id}`;
+    const price = published.price > 0 ? ` ${formatPrice(published.price)}/mo` : '';
+    const text =
+      `Check out my property on Roost: "${published.title}" in ${published.location}${price}!\n` +
+      'Download Roost to schedule viewings & submit applications.';
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ text, url });
+      } else {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        notify('Listing link copied to clipboard');
+      }
+    } catch {
+      /* the person dismissed the share sheet */
+    }
+  };
+
   const saveDraft = async () => {
     setBusy(true);
     try {
@@ -213,10 +299,7 @@ function ListingForm({ userId }: { userId: number }) {
       ) : step === 4 ? (
         <ContactStep draft={draft} updateDraft={updateDraft} errors={errors} clearError={clErr} />
       ) : (
-        <div className={styles.stepBody}>
-          <h2 className={styles.stepTitle}>{STEP_LABELS[step]}</h2>
-          <p className={styles.mutedText}>This step isn't built yet.</p>
-        </div>
+        <ReviewStep draft={draft} onEdit={goTo} />
       )}
 
       <div className={styles.navBar}>
@@ -225,10 +308,25 @@ function ListingForm({ userId }: { userId: number }) {
             <Icon name="arrow-left" size={18} />
           </button>
         )}
-        <button className={styles.primaryBtn} onClick={next} disabled={busy || step === STEP_COUNT - 1} type="button">
-          Continue <Icon name="arrow-right" size={18} />
-        </button>
+        {step === STEP_COUNT - 1 ? (
+          <button className={styles.primaryBtn} onClick={publish} disabled={busy || publishing} type="button">
+            {publishing ? <span className={styles.spinnerOnGold} aria-label="Publishing" /> : 'Publish Listing'}
+          </button>
+        ) : (
+          <button className={styles.primaryBtn} onClick={next} disabled={busy} type="button">
+            Continue <Icon name="arrow-right" size={18} />
+          </button>
+        )}
       </div>
+
+      {published && (
+        <PublishedDialog
+          listing={published}
+          onPreview={() => navigate(`/property/${published.id}`)}
+          onShare={shareListing}
+          onFinish={() => navigate('/hosting')}
+        />
+      )}
 
       {toast && <div className={styles.toast} role="status">{toast}</div>}
     </div>
