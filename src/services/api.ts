@@ -2,7 +2,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public statusCode?: number,
-    public violations: Array<{ field: string; message: string }> = []
+    public violations: Array<{ field: string; code?: string; message: string }> = []
   ) {
     super(message);
     this.name = 'ApiError';
@@ -38,6 +38,23 @@ function headers(): Record<string, string> {
   return h;
 }
 
+/**
+ * The backend adds a `violations` list when a listing fails its publication
+ * rules ({ field, code, message } each). Entries that don't have a field and
+ * a message are skipped; every other error has none.
+ */
+function extractViolations(body: unknown): Array<{ field: string; code?: string; message: string }> {
+  if (typeof body !== 'object' || body === null) return [];
+  const raw = (body as Record<string, unknown>).violations;
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap(entry => {
+    if (typeof entry !== 'object' || entry === null) return [];
+    const { field, code, message } = entry as Record<string, unknown>;
+    if (typeof field !== 'string' || typeof message !== 'string') return [];
+    return [{ field, message, ...(typeof code === 'string' ? { code } : {}) }];
+  });
+}
+
 function extractError(body: unknown, fallback: string): string {
   if (typeof body === 'object' && body !== null) {
     const obj = body as Record<string, unknown>;
@@ -71,7 +88,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
     ? 'Too many requests. Please wait a moment and try again.'
     : `Request failed (${response.status})`;
 
-  throw new ApiError(extractError(body, fallback), response.status);
+  throw new ApiError(extractError(body, fallback), response.status, extractViolations(body));
 }
 
 async function request<T>(method: string, endpoint: string, body?: unknown): Promise<T> {
