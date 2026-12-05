@@ -15,6 +15,7 @@ import { FeedPage } from './pages/Feed/FeedPage';
 import { PlaceholderPage } from './pages/Placeholder/PlaceholderPage';
 import { InspectionWizardPage } from './pages/Inspections/InspectionWizardPage';
 import { PhoneVerificationPage } from './pages/PhoneVerification/PhoneVerificationPage';
+import { ListingIntroPage } from './pages/ListProperty/ListingIntroPage';
 import { ListPropertyPage } from './pages/ListProperty/ListPropertyPage';
 import { MyInspectionsPage } from './pages/Inspections/MyInspectionsPage';
 
@@ -47,7 +48,7 @@ export function App() {
             <Route path="inspections" element={<MyInspectionsPage />} />
             <Route path="verify-phone" element={<PhoneVerificationPage />} />
             <Route path="hosting/new/wizard" element={<ListPropertyPage />} />
-            <Route path="hosting/new" element={<PlaceholderPage icon="➕" title="List a Property" description="Add your property with GPS verification and reach thousands of tenants." />} />
+            <Route path="hosting/new" element={<ListingIntroPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<PlaceholderPage icon="404" title="Page Not Found" description="The page you're looking for doesn't exist." />} />
           </Route>
