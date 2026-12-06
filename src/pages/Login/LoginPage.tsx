@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from './Login.module.css';
 
@@ -146,6 +146,10 @@ export function LoginPage() {
             {isSubmitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
         </form>
+
+        <p className={styles.legal}>
+          By continuing you agree to our <Link to="/privacy">Privacy Policy</Link>.
+        </p>
       </div>
     </div>
   );

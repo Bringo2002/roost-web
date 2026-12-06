@@ -191,3 +191,14 @@
   flex-shrink: 0;
 }
 
+
+.legal {
+  margin: var(--space-4) 0 0;
+  text-align: center;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+}
+
+.legal a {
+  color: var(--color-gold);
+}
