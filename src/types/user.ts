@@ -9,6 +9,10 @@ export interface User {
   avatarUrl?: string;
   lastActiveAt?: string;
   responseTime?: string;
+  /** True for accounts created through Google or Apple sign-in, which have no password. */
+  emailVerified?: boolean;
+  /** When the account will be erased, while a deletion is scheduled. */
+  deletionScheduledAt?: string | null;
 }
 
 export interface AuthResponse {

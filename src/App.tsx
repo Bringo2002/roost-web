@@ -19,6 +19,7 @@ import { ListingIntroPage } from './pages/ListProperty/ListingIntroPage';
 import { ListPropertyPage } from './pages/ListProperty/ListPropertyPage';
 import { MyInspectionsPage } from './pages/Inspections/MyInspectionsPage';
 import { PrivacyPolicyPage } from './pages/Legal/PrivacyPolicyPage';
+import { DeleteAccountPage } from './pages/Legal/DeleteAccountPage';
 
 // Leaflet is heavy and only this screen needs it.
 const MapPage = lazy(() =>
@@ -52,6 +53,7 @@ export function App() {
             <Route path="hosting/new" element={<ListingIntroPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="privacy" element={<PrivacyPolicyPage />} />
+            <Route path="delete-account" element={<DeleteAccountPage />} />
             <Route path="*" element={<PlaceholderPage icon="404" title="Page Not Found" description="The page you're looking for doesn't exist." />} />
           </Route>
         </Routes>
