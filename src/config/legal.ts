@@ -11,14 +11,11 @@ export const LEGAL = {
   /** Publisher named in the policy. Update together with the app name. */
   companyName: 'Roost Technologies Ltd',
 
-  /**
-   * TODO(launch): replace with the real privacy mailbox before the policy
-   * is shown to Google Play. ".invalid" can never receive mail.
-   */
-  privacyEmail: 'privacy@your-domain.invalid',
+  /** Where privacy and deletion requests are sent. */
+  privacyEmail: 'applicationroost@gmail.com',
 
   /** Shown at the top of the policy. Update whenever the text changes. */
-  policyLastUpdated: '25 November 2026',
+  policyLastUpdated: '6 December 2026',
 
   /** Days between asking for deletion and the account being erased. */
   deletionGraceDays: 14,
