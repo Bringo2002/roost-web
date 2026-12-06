@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import styles from './Settings.module.css';
 
 function Toggle({ checked, onChange, id }: { checked: boolean; onChange: (v: boolean) => void; id: string }) {
@@ -161,16 +162,36 @@ export function SettingsPage() {
         <div className={styles.settingRow}>
           <div className={styles.settingInfo}>
             <div className={styles.settingLabel}>Delete Account</div>
-            <div className={styles.settingHint}>Permanently delete your account and all data</div>
+            <div className={styles.settingHint}>Delete your account and personal data</div>
           </div>
-          <button
+          <Link
+            to="/delete-account"
             className={styles.dangerBtn}
-            style={{ width: 'auto', padding: '0 16px' }}
-            onClick={() => window.confirm('Are you sure? This action cannot be undone.')}
-            type="button"
+            style={{
+              width: 'auto',
+              padding: '0 16px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textDecoration: 'none',
+            }}
           >
             Delete
-          </button>
+          </Link>
+        </div>
+      </div>
+
+      {/* ── Legal ───────────────────────────────────── */}
+      <div className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitle}>Legal</div>
+        </div>
+        <div className={styles.settingRow}>
+          <div className={styles.settingInfo}>
+            <div className={styles.settingLabel}>Privacy Policy</div>
+            <div className={styles.settingHint}>How we collect, use and delete your data</div>
+          </div>
+          <Link to="/privacy" style={{ color: 'var(--color-gold)' }}>View</Link>
         </div>
       </div>
 

@@ -1,0 +1,31 @@
+/**
+ * The facts the legal pages state, in one place so a rename or a changed
+ * retention period is a one-line edit and the privacy policy and the
+ * deletion page can never disagree with each other.
+ *
+ * The retention numbers mirror what the backend actually does. If the
+ * backend changes, change them here in the same release.
+ */
+export const LEGAL = {
+  appName: 'Roost',
+  /** Publisher named in the policy. Update together with the app name. */
+  companyName: 'Roost Technologies Ltd',
+
+  /** Where privacy and deletion requests are sent. */
+  privacyEmail: 'applicationroost@gmail.com',
+
+  /** Shown at the top of the policy. Update whenever the text changes. */
+  policyLastUpdated: '6 December 2026',
+
+  /** Days between asking for deletion and the account being erased. */
+  deletionGraceDays: 14,
+  /** Days after erasure that uploaded files stay in storage before removal. */
+  fileRetentionDays: 30,
+  /** Months a move-in inspection is kept after it is completed. */
+  inspectionRetentionMonths: 24,
+  /**
+   * TODO(verify): days automated database backups are kept. Confirm the
+   * RDS "backup retention period" setting and make this match it.
+   */
+  backupRetentionDays: 7,
+} as const;
