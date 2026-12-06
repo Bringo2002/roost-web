@@ -1,7 +1,13 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from './Login.module.css';
+
+/** Where to go after signing in: the page that sent the user here, if it is one of ours. */
+function returnPath(state: unknown): string {
+  const from = (state as { from?: unknown } | null)?.from;
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/';
+}
 
 export function LoginPage() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -13,6 +19,7 @@ export function LoginPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const { login, signup, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +33,7 @@ export function LoginPage() {
     setIsSubmitting(false);
 
     if (result.success) {
-      navigate('/');
+      navigate(returnPath(location.state));
     } else {
       setError(result.error || 'Something went wrong');
     }
@@ -42,7 +49,7 @@ export function LoginPage() {
 
     if (result.success) {
       // If new user, could route to onboarding in the future
-      navigate('/');
+      navigate(returnPath(location.state));
     } else if (result.error) {
       setError(result.error);
     }
