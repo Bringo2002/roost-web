@@ -15,7 +15,7 @@ export const LEGAL = {
   privacyEmail: 'applicationroost@gmail.com',
 
   /** Shown at the top of the policy. Update whenever the text changes. */
-  policyLastUpdated: '6 December 2026',
+  policyLastUpdated: '10 December 2026',
 
   /** Days between asking for deletion and the account being erased. */
   deletionGraceDays: 14,
