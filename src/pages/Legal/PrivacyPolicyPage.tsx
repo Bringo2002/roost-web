@@ -50,9 +50,9 @@ export function PrivacyPolicyPage() {
             income. These go to the landlord of that property.
           </li>
           <li>
-            <strong>Messages:</strong> chats between you and another user, including attachments.
-            Messages are end-to-end encrypted: we store them in encrypted form and cannot read
-            their content. We can see who wrote to whom and when.
+            <strong>Messages:</strong> chats between you and another user, including attachments
+            such as photos and voice messages. Messages are end-to-end encrypted: we store them in
+            encrypted form and cannot read their content. We can see who wrote to whom and when.
           </li>
           <li>
             <strong>Move-in inspections:</strong> the room-by-room checklist and notes, electricity
@@ -78,8 +78,12 @@ export function PrivacyPolicyPage() {
           <li>
             <strong>Device and technical data:</strong> a push-notification token for your device,
             when you were last active, and standard technical logs kept by our servers and hosting
-            providers, such as IP address and request time. On the website, a sign-in token is kept
-            in your browser’s session storage and is cleared when you close the tab.
+            providers, such as IP address and request time. In the app, if it crashes or hits an
+            error, a crash report is sent to Google’s Firebase Crashlytics so we can fix the bug.
+            It contains the error, your phone model, Android version and app version, and an
+            anonymous installation ID; we do not add your name, email or messages to it. On the
+            website, a sign-in token is kept in your browser’s session storage and is cleared when
+            you close the tab.
           </li>
         </ul>
       </LegalSection>
@@ -126,8 +130,9 @@ export function PrivacyPolicyPage() {
         <ul>
           <li>
             <strong>Google</strong>: sign-in (Firebase Authentication and Google Sign-In), SMS
-            phone verification, push notifications (Firebase Cloud Messaging), Google Maps in the
-            app, the Gemini AI service described above, and Google Fonts on the website.
+            phone verification, push notifications (Firebase Cloud Messaging), crash reports
+            (Firebase Crashlytics), Google Maps in the app, the Gemini AI service described
+            above, and Google Fonts on the website.
           </li>
           <li>
             <strong>Amazon Web Services</strong>: our servers, database and file storage.
