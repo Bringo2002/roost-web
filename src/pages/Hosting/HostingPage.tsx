@@ -1,229 +1,302 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { getMyListings, toggleAvailability, deleteProperty } from '../../services/properties';
-import { formatPrice } from '../../utils/format';
-import type { Property } from '../../types/property';
+import { useMyListings } from '../../hooks/useMyListings';
+import { ApiError } from '../../services/api';
+import { deleteProperty, publishProperty, toggleAvailability } from '../../services/properties';
+import { verifyListingGps } from '../../services/hosting';
+import { getVerificationFix, verificationPayload } from '../../services/location';
+import {
+  bulletList,
+  sortDraftsFirst,
+  type HostedListing,
+  type ListingFilter,
+} from '../../types/hosting';
+import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
+import { Icon, type IconName } from '../../components/Icon/Icon';
+import { HostedListingCard } from './HostedListingCard';
 import styles from './Hosting.module.css';
 
-const FILTERS = ['ALL', 'ACTIVE', 'TAKEN', 'DRAFT', 'HIDDEN'] as const;
+const FILTER_CHIPS: { key: ListingFilter; label: string }[] = [
+  { key: 'ALL', label: 'All' },
+  { key: 'PUBLISHED', label: 'Available' },
+  { key: 'DRAFT', label: 'Drafts' },
+  { key: 'RENTED', label: 'Rented' },
+];
 
-function getStatusClass(status: string): string {
-  switch (status) {
-    case 'PUBLISHED': return styles.badgePublished;
-    case 'DRAFT': return styles.badgeDraft;
-    case 'TAKEN': return styles.badgeTaken;
-    case 'HIDDEN': return styles.badgeHidden;
-    case 'PENDING_REVIEW': return styles.badgeDraft;
-    default: return styles.badgeDraft;
-  }
+interface Confirmation {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  cancelLabel?: string | null;
+  destructive?: boolean;
+  onConfirm: () => void;
 }
 
-function getStatusLabel(status: string): string {
-  switch (status) {
-    case 'PUBLISHED': return 'Active';
-    case 'DRAFT': return 'Draft';
-    case 'TAKEN': return 'Taken';
-    case 'HIDDEN': return 'Hidden';
-    case 'PENDING_REVIEW': return 'In Review';
-    default: return status;
-  }
+function messageOf(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 export function HostingPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
-
-  const [listings, setListings] = useState<Property[]>([]);
-  const [totalElements, setTotalElements] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [page, setPage] = useState(0);
-  const [filter, setFilter] = useState<string>('ALL');
-  const [loading, setLoading] = useState(true);
+  const list = useMyListings();
+  const [busyIds, setBusyIds] = useState<Set<number>>(new Set());
+  const [toast, setToast] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) navigate('/login');
   }, [authLoading, isAuthenticated, navigate]);
 
-  const fetchListings = useCallback(async () => {
-    setLoading(true);
+  const notify = useCallback((message: string, durationMs = 4000) => {
+    setToast(message);
+    setTimeout(() => setToast(null), durationMs);
+  }, []);
+
+  // Load the next page as the end of the list scrolls into view.
+  const { loadMore } = list;
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    // Without observers the Load more button still works.
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) loadMore();
+    }, { rootMargin: '400px' });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loadMore]);
+
+  const isBusy = (id: number) => busyIds.has(id);
+  const withBusy = async (id: number, work: () => Promise<void>) => {
+    setBusyIds(current => new Set(current).add(id));
     try {
-      const data = await getMyListings(page, 20, filter);
-      setListings(data.content || []);
-      setTotalElements(data.totalElements || 0);
-      setTotalPages(data.totalPages || 0);
-    } catch {
-      setListings([]);
+      await work();
     } finally {
-      setLoading(false);
+      setBusyIds(current => {
+        const next = new Set(current);
+        next.delete(id);
+        return next;
+      });
     }
-  }, [page, filter]);
-
-  useEffect(() => { fetchListings(); }, [fetchListings]);
-
-  const activeCount = listings.filter(l => l.status === 'PUBLISHED').length;
-  const takenCount = listings.filter(l => l.status === 'TAKEN').length;
-  const totalViews = listings.reduce((sum, l) => sum + (l.viewCount || 0), 0);
-
-  const handleToggle = async (p: Property) => {
-    try {
-      await toggleAvailability(p.id, !p.available);
-      fetchListings();
-    } catch { /* silent */ }
   };
 
-  const handleDelete = async (p: Property) => {
-    if (!window.confirm(`Delete "${p.title}"? This cannot be undone.`)) return;
-    try {
-      await deleteProperty(p.id);
-      fetchListings();
-    } catch { /* silent */ }
+  const changeAvailability = (listing: HostedListing) =>
+    withBusy(listing.id, async () => {
+      const saved = list.snapshot();
+      const available = !listing.available;
+      list.updateListing(listing.id, { available });
+      try {
+        await toggleAvailability(listing.id, available);
+      } catch (e) {
+        list.restore(saved);
+        notify(messageOf(e, "Couldn't update availability. Please try again."));
+      }
+    });
+
+  const requestAvailabilityChange = (listing: HostedListing) => {
+    if (isBusy(listing.id)) return;
+    if (!listing.available) {
+      changeAvailability(listing);
+      return;
+    }
+    setConfirmation({
+      title: 'Mark as Rented?',
+      message: 'This listing will disappear from discovery. You can mark it available again anytime.',
+      confirmLabel: 'Mark as Rented',
+      onConfirm: () => changeAvailability(listing),
+    });
   };
+
+  const deleteListing = (listing: HostedListing) =>
+    withBusy(listing.id, async () => {
+      const saved = list.snapshot();
+      list.removeListing(listing.id);
+      try {
+        await deleteProperty(listing.id);
+      } catch (e) {
+        list.restore(saved);
+        notify(messageOf(e, "Couldn't delete this listing. Please try again."));
+      }
+    });
+
+  const requestDelete = (listing: HostedListing) => {
+    if (isBusy(listing.id)) return;
+    setConfirmation({
+      title: 'Delete Listing',
+      message: 'Are you sure you want to delete this listing?',
+      confirmLabel: 'Delete',
+      destructive: true,
+      onConfirm: () => deleteListing(listing),
+    });
+  };
+
+  const verifyGps = (listing: HostedListing) => {
+    if (isBusy(listing.id)) return;
+    return withBusy(listing.id, async () => {
+      const fix = await getVerificationFix();
+      if (!fix) {
+        notify('Could not get your location. Check that location services are enabled.');
+        return;
+      }
+      try {
+        const result = await verifyListingGps(listing.id, verificationPayload(fix));
+        list.updateListing(listing.id, { gpsVerified: result.gpsVerified, verified: result.verified });
+        notify('📍 On-Site GPS Location Verified! Your physical presence has been confirmed at this property.', 6000);
+      } catch (e) {
+        notify(e instanceof ApiError ? e.message : "Couldn't verify this location. Please try again.", 8000);
+      }
+    });
+  };
+
+  const publishDraft = (listing: HostedListing) => {
+    if (isBusy(listing.id)) return;
+    return withBusy(listing.id, async () => {
+      try {
+        await publishProperty(listing.id);
+        list.updateListing(listing.id, { status: 'PUBLISHED' });
+        list.setItems(items => sortDraftsFirst(items));
+        notify('Listing published');
+      } catch (e) {
+        const violations = e instanceof ApiError ? e.violations : [];
+        if (violations.length > 0) {
+          setConfirmation({
+            title: 'Could not publish',
+            message: `Fix these before publishing:\n${bulletList(violations.map(v => v.message))}`,
+            confirmLabel: 'OK',
+            cancelLabel: null,
+            onConfirm: () => undefined,
+          });
+        } else {
+          setConfirmation({
+            title: 'Could not publish',
+            message: "This usually means your phone isn't verified yet. Verify it now to publish?",
+            confirmLabel: 'Verify phone',
+            onConfirm: () => navigate('/verify-phone', { state: { returnTo: '/hosting' } }),
+          });
+        }
+      }
+    });
+  };
+
+  const { counts, filter } = list;
+  const chipLabel = (key: ListingFilter, label: string) => {
+    const count = { ALL: counts.total, PUBLISHED: counts.available, DRAFT: counts.drafts, RENTED: counts.rented }[key];
+    return `${label} (${count})`;
+  };
+
+  const stats: { key: ListingFilter; label: string; value: number; icon: IconName }[] = [
+    { key: 'ALL', label: 'Total Listings', value: counts.total, icon: 'dashboard' },
+    { key: 'DRAFT', label: 'Drafts', value: counts.drafts, icon: 'pen-line' },
+    { key: 'PUBLISHED', label: 'Available', value: counts.available, icon: 'check-circle' },
+  ];
 
   return (
     <div className={styles.page}>
-      {/* ── Header ──────────────────────────────────── */}
-      <div className={styles.header}>
-        <div className={styles.headerText}>
-          <h1 className={styles.title}>Hosting Dashboard</h1>
-          <p className={styles.subtitle}>Manage your property listings</p>
-        </div>
-        <button
-          className={styles.addBtn}
-          onClick={() => navigate('/hosting/new')}
-          type="button"
-        >
-          + Add Listing
+      <div className={styles.headerRow}>
+        <h1 className={styles.title}>My Listings</h1>
+        <button className={styles.primaryBtn} onClick={() => navigate('/hosting/new')} type="button">
+          <Icon name="plus" size={16} /> List a Property
         </button>
       </div>
 
-      {/* ── Stats Cards ─────────────────────────────── */}
-      <div className={styles.statsGrid}>
-        <div className={styles.statCard}>
-          <span className={styles.statIcon}>🏠</span>
-          <span className={styles.statValue}>{totalElements}</span>
-          <span className={styles.statLabel}>Total Listings</span>
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statIcon}>✓</span>
-          <span className={styles.statValue}>{activeCount}</span>
-          <span className={styles.statLabel}>Active</span>
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statIcon}>🔑</span>
-          <span className={styles.statValue}>{takenCount}</span>
-          <span className={styles.statLabel}>Taken</span>
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statIcon}>👁</span>
-          <span className={styles.statValue}>{totalViews.toLocaleString()}</span>
-          <span className={styles.statLabel}>Total Views</span>
-        </div>
-      </div>
-
-      {/* ── Filter Tabs ─────────────────────────────── */}
-      <div className={styles.filterTabs}>
-        {FILTERS.map(f => (
+      <div className={styles.stats}>
+        {stats.map(stat => (
           <button
-            key={f}
-            className={`${styles.filterTab} ${filter === f ? styles.filterTabActive : ''}`}
-            onClick={() => { setFilter(f); setPage(0); }}
+            key={stat.key}
             type="button"
+            className={`${styles.stat} ${filter === stat.key ? styles.statOn : ''}`}
+            aria-pressed={filter === stat.key}
+            onClick={() => list.setFilter(stat.key)}
           >
-            {f === 'ALL' ? 'All' : f.charAt(0) + f.slice(1).toLowerCase()}
+            <Icon name={stat.icon} size={18} />
+            <span className={styles.statValue}>{stat.value}</span>
+            <span className={styles.statLabel}>{stat.label}</span>
           </button>
         ))}
       </div>
 
-      {/* ── Listings ────────────────────────────────── */}
-      {loading ? (
-        <div className={styles.emptyState}>
-          <div className={styles.spinner} />
-        </div>
-      ) : listings.length === 0 ? (
-        <div className={styles.emptyState}>
-          <span className={styles.emptyIcon}>🏡</span>
-          <span className={styles.emptyTitle}>No listings yet</span>
-          <span className={styles.emptyDesc}>
-            Start by listing your first property and reach verified tenants.
-          </span>
+      <div className={styles.chips} role="group" aria-label="Filter listings">
+        {FILTER_CHIPS.map(chip => (
           <button
-            className={styles.addBtn}
-            onClick={() => navigate('/hosting/new')}
+            key={chip.key}
             type="button"
+            className={`${styles.chip} ${filter === chip.key ? styles.chipOn : ''}`}
+            aria-pressed={filter === chip.key}
+            onClick={() => list.setFilter(chip.key)}
           >
-            + Create Your First Listing
+            {chipLabel(chip.key, chip.label)}
           </button>
+        ))}
+      </div>
+
+      {list.status === 'loading' ? (
+        <div className={styles.list} aria-busy="true" aria-label="Loading your listings">
+          {[0, 1, 2].map(i => <div className={styles.skeleton} key={i} />)}
+        </div>
+      ) : list.status === 'error' ? (
+        <div className={styles.center}>
+          <Icon name="alert-circle" size={40} className={styles.centerIcon} />
+          <strong className={styles.centerTitle}>Couldn't load your listings</strong>
+          <p className={styles.centerText}>{list.error || 'Check your connection and try again.'}</p>
+          <button className={styles.outlineBtn} onClick={list.reload} type="button">Retry</button>
+        </div>
+      ) : list.items.length === 0 ? (
+        <div className={styles.center}>
+          <Icon name="home" size={44} className={styles.centerIcon} />
+          <strong className={styles.centerTitle}>
+            {filter === 'ALL' ? 'No properties listed yet' : `No ${filter} listings`}
+          </strong>
+          {filter === 'ALL' && (
+            <>
+              <p className={styles.centerText}>List your first property to start reaching renters</p>
+              <button className={styles.primaryBtn} onClick={() => navigate('/hosting/new')} type="button">
+                <Icon name="plus" size={16} /> List a Property
+              </button>
+            </>
+          )}
         </div>
       ) : (
-        <div className={styles.listingsList}>
-          {listings.map(p => (
-            <div key={p.id} className={styles.listingCard}>
-              <img
-                src={p.imageUrls?.[0] || p.imageUrl || '/roost_logo.png'}
-                alt={p.title}
-                className={styles.thumbnail}
-              />
-              <div className={styles.listingDetails}>
-                <div className={styles.listingTitle}>{p.title}</div>
-                <div className={styles.listingLocation}>{p.location}</div>
-                <div className={styles.listingPrice}>
-                  {formatPrice(p.price, p.country)}
-                  {p.type === 'RENTAL' && '/mo'}
-                </div>
-              </div>
-              <span className={`${styles.badge} ${getStatusClass(p.status)}`}>
-                {getStatusLabel(p.status)}
-              </span>
-              <div className={styles.actions}>
-                <button
-                  className={styles.actionBtn}
-                  onClick={() => handleToggle(p)}
-                  type="button"
-                  title={p.available ? 'Mark as unavailable' : 'Mark as available'}
-                >
-                  {p.available ? '⏸' : '▶'}
-                </button>
-                <button
-                  className={`${styles.actionBtn} ${styles.deleteBtn}`}
-                  onClick={() => handleDelete(p)}
-                  type="button"
-                  title="Delete listing"
-                >
-                  🗑
-                </button>
-              </div>
-            </div>
+        <div className={styles.list}>
+          {list.items.map(listing => (
+            <HostedListingCard
+              key={listing.id}
+              listing={listing}
+              busy={isBusy(listing.id)}
+              onPublish={publishDraft}
+              onVerifyGps={verifyGps}
+              onToggleAvailability={requestAvailabilityChange}
+              onDelete={requestDelete}
+            />
           ))}
         </div>
       )}
 
-      {/* ── Pagination ──────────────────────────────── */}
-      {totalPages > 1 && (
-        <div className={styles.pagination}>
-          <button
-            className={styles.pageBtn}
-            disabled={page === 0}
-            onClick={() => setPage(p => p - 1)}
-            type="button"
-          >
-            ← Previous
-          </button>
-          <span className={styles.pageInfo}>
-            Page {page + 1} of {totalPages}
-          </span>
-          <button
-            className={styles.pageBtn}
-            disabled={page >= totalPages - 1}
-            onClick={() => setPage(p => p + 1)}
-            type="button"
-          >
-            Next →
-          </button>
-        </div>
+      <div ref={sentinelRef} />
+      {list.status === 'ready' && list.hasNext && (
+        <button className={styles.loadMore} onClick={list.loadMore} disabled={list.loadingMore} type="button">
+          {list.loadingMore ? 'Loading…' : 'Load more'}
+        </button>
       )}
+
+      {confirmation && (
+        <ConfirmDialog
+          title={confirmation.title}
+          message={confirmation.message}
+          confirmLabel={confirmation.confirmLabel}
+          cancelLabel={confirmation.cancelLabel}
+          destructive={confirmation.destructive}
+          onCancel={() => setConfirmation(null)}
+          onConfirm={() => {
+            const run = confirmation.onConfirm;
+            setConfirmation(null);
+            run();
+          }}
+        />
+      )}
+
+      {toast && <div className={styles.toast} role="status">{toast}</div>}
     </div>
   );
 }
-
-export default HostingPage;

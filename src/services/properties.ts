@@ -63,14 +63,6 @@ export async function unsaveProperty(id: number): Promise<void> {
   await api.delete<void>(`/api/properties/${id}/save`);
 }
 
-export async function getMyListings(
-  page = 0,
-  size = 20,
-  filter = 'ALL'
-): Promise<{ content: Property[]; totalElements: number; totalPages: number }> {
-  return api.get(`/api/v2/properties/my-listings?page=${page}&size=${size}&filter=${filter}`);
-}
-
 export async function toggleAvailability(id: number, available: boolean): Promise<void> {
   await api.patch<void>(`/api/properties/${id}/availability`, { available });
 }
