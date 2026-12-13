@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { ApiError } from '../../services/api';
 import { becomeHost, isPhoneVerified } from '../../services/users';
+import { getPropertyById } from '../../services/properties';
 import { gpsVerificationFailureMessage, saveListing, verifyGps } from '../../services/listings';
 import { getVerificationFix, verificationPayload } from '../../services/location';
 import { reverseGeocodeArea } from '../../services/geocoding';
 import { useListingDraft } from '../../hooks/useListingDraft';
+import { draftFromProperty } from './draftFromProperty';
+import type { ListingDraft } from '../../types/listing';
 import {
   STEP_COUNT,
   STEP_LABELS,
   buildPropertyPayload,
   parseAmount,
   shouldApplyAreaSuggestion,
+  statusForProgressSave,
   validateStep,
   type StepErrors,
 } from '../../types/listing';
@@ -34,6 +38,7 @@ import styles from './ListProperty.module.css';
  */
 export function ListPropertyPage() {
   const { user, isAuthenticated, refreshUser } = useAuth();
+  const { id } = useParams();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -46,7 +51,69 @@ export function ListPropertyPage() {
   if (user.role.toUpperCase() !== 'LANDLORD') {
     return <BecomeHost onDone={refreshUser} />;
   }
+  if (id !== undefined) return <EditListing userId={user.id} listingId={Number(id)} />;
   return <ListingForm userId={user.id} />;
+}
+
+/** What the form needs to know about the listing it is changing. */
+interface Editing {
+  id: number;
+  /** DRAFT or PUBLISHED; progress saves keep it. */
+  status: string;
+  available: boolean;
+  verified: boolean;
+  existing: { draft: ListingDraft; listingId: number };
+}
+
+/** Opens an existing listing (a draft to finish or a live one to change) in the form. */
+function EditListing({ userId, listingId }: { userId: number; listingId: number }) {
+  const navigate = useNavigate();
+  const [state, setState] = useState<
+    { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; editing: Editing }
+  >({ kind: 'loading' });
+
+  const load = useCallback(async () => {
+    setState({ kind: 'loading' });
+    if (Number.isNaN(listingId)) {
+      setState({ kind: 'error', message: "That listing doesn't exist." });
+      return;
+    }
+    try {
+      const property = await getPropertyById(listingId);
+      setState({
+        kind: 'ready',
+        editing: {
+          id: listingId,
+          status: property.status,
+          available: property.available,
+          verified: property.verified,
+          existing: { draft: draftFromProperty(property), listingId },
+        },
+      });
+    } catch (e) {
+      setState({ kind: 'error', message: e instanceof Error && e.message ? e.message : 'Check your connection and try again.' });
+    }
+  }, [listingId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (state.kind === 'loading') {
+    return <div className={styles.center}><div className={styles.spinner} /></div>;
+  }
+  if (state.kind === 'error') {
+    return (
+      <div className={styles.center}>
+        <p className={styles.mutedText}>Couldn't load this listing: {state.message}</p>
+        <div className={styles.rowButtons}>
+          <button className={styles.outlineBtnWide} onClick={() => navigate('/hosting')} type="button">Back</button>
+          <button className={styles.primaryBtnWide} onClick={load} type="button">Retry</button>
+        </div>
+      </div>
+    );
+  }
+  return <ListingForm userId={userId} editing={state.editing} />;
 }
 
 function BecomeHost({ onDone }: { onDone: () => Promise<void> }) {
@@ -79,9 +146,20 @@ function BecomeHost({ onDone }: { onDone: () => Promise<void> }) {
   );
 }
 
-function ListingForm({ userId }: { userId: number }) {
+function ListingForm({ userId, editing }: { userId: number; editing?: Editing }) {
   const navigate = useNavigate();
-  const { draft, listingId, step, updateDraft, setStep, setListingId, discard } = useListingDraft(userId);
+  const { draft, listingId, step, updateDraft, setStep, setListingId, discard } = useListingDraft(
+    userId,
+    editing?.existing,
+  );
+  // A live listing being changed, as opposed to a new one or a draft being finished.
+  const isLive = editing !== undefined && editing.status !== 'DRAFT';
+  const progressStatus = statusForProgressSave(editing?.status);
+  const payloadOptions = (status: string) => ({
+    status,
+    available: editing?.available,
+    verified: editing?.verified,
+  });
   const [errors, setErrors] = useState<StepErrors>({});
   const [busy, setBusy] = useState(false);
   const [checkingGps, setCheckingGps] = useState(false);
@@ -155,7 +233,7 @@ function ListingForm({ userId }: { userId: number }) {
       }
 
       try {
-        const saved = await saveListing(listingId, buildPropertyPayload(toSave, { status: 'DRAFT' }));
+        const saved = await saveListing(listingId, buildPropertyPayload(toSave, payloadOptions(progressStatus)));
         setListingId(saved.id);
         await verifyGps(saved.id, verificationPayload(fix));
         updateDraft({ gpsVerified: true });
@@ -192,12 +270,23 @@ function ListingForm({ userId }: { userId: number }) {
         // Can't tell: send them to verify, where the check is made again.
       }
       if (!phoneVerified) {
-        // The form is kept in this browser, so they pick up right here afterwards.
-        navigate('/verify-phone', { state: { returnTo: '/hosting/new/wizard' } });
+        if (editing) {
+          // Changes to an existing listing aren't kept in the browser, so save
+          // them first (without changing its status) and reopen it afterwards.
+          try {
+            await saveListing(listingId, buildPropertyPayload(draft, payloadOptions(progressStatus)));
+          } catch {
+            /* still send them to verify; the changes on screen are lost only if this failed */
+          }
+          navigate('/verify-phone', { state: { returnTo: `/hosting/edit/${editing.id}` } });
+        } else {
+          // A new listing is kept in this browser, so they pick up right here afterwards.
+          navigate('/verify-phone', { state: { returnTo: '/hosting/new/wizard' } });
+        }
         return;
       }
 
-      const saved = await saveListing(listingId, buildPropertyPayload(draft, { status: 'PUBLISHED' }));
+      const saved = await saveListing(listingId, buildPropertyPayload(draft, payloadOptions('PUBLISHED')));
       setPublished({
         id: saved.id,
         title: draft.title.trim(),
@@ -249,9 +338,13 @@ function ListingForm({ userId }: { userId: number }) {
   const saveDraft = async () => {
     setBusy(true);
     try {
-      const saved = await saveListing(listingId, buildPropertyPayload(draft, { status: 'DRAFT' }));
+      const saved = await saveListing(listingId, buildPropertyPayload(draft, payloadOptions(progressStatus)));
       setListingId(saved.id);
-      notify('Draft saved.');
+      // The saved listing is now the source of truth; reopen it from the dashboard.
+      discard();
+      navigate('/hosting', {
+        state: { toast: isLive ? 'Changes saved.' : 'Draft saved. Resume it anytime from your listings.' },
+      });
     } catch (e) {
       notify(`Could not save draft: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -265,9 +358,9 @@ function ListingForm({ userId }: { userId: number }) {
         <button className={styles.iconBtn} onClick={() => navigate('/hosting')} type="button" aria-label="Back to hosting">
           <Icon name="arrow-left" size={20} />
         </button>
-        <h1 className={styles.heading}>List a Property</h1>
+        <h1 className={styles.heading}>{editing ? 'Edit Listing' : 'List a Property'}</h1>
         <button className={styles.textBtn} onClick={saveDraft} disabled={busy} type="button">
-          Save Draft
+          {isLive ? 'Save' : 'Save Draft'}
         </button>
       </div>
 
@@ -310,7 +403,7 @@ function ListingForm({ userId }: { userId: number }) {
         )}
         {step === STEP_COUNT - 1 ? (
           <button className={styles.primaryBtn} onClick={publish} disabled={busy || publishing} type="button">
-            {publishing ? <span className={styles.spinnerOnGold} aria-label="Publishing" /> : 'Publish Listing'}
+            {publishing ? <span className={styles.spinnerOnGold} aria-label="Publishing" /> : isLive ? 'Save Changes' : 'Publish Listing'}
           </button>
         ) : (
           <button className={styles.primaryBtn} onClick={next} disabled={busy} type="button">
@@ -322,6 +415,7 @@ function ListingForm({ userId }: { userId: number }) {
       {published && (
         <PublishedDialog
           listing={published}
+          editing={isLive}
           onPreview={() => navigate(`/property/${published.id}`)}
           onShare={shareListing}
           onFinish={() => navigate('/hosting')}

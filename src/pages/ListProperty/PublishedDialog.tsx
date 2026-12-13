@@ -14,6 +14,8 @@ export interface PublishedListing {
 
 interface PublishedDialogProps {
   listing: PublishedListing;
+  /** Changes to a listing that was already live, rather than its first publication. */
+  editing?: boolean;
   onPreview: () => void;
   onShare: () => void;
   onFinish: () => void;
@@ -23,7 +25,7 @@ const CONFETTI_COLORS = ['#00C896', '#FFD700', '#6C63FF', '#FF6B6B', '#00E5FF', 
 const CONFETTI_COUNT = 45;
 
 /** "You're live" screen after a successful publish. Not dismissible by accident. */
-export function PublishedDialog({ listing, onPreview, onShare, onFinish }: PublishedDialogProps) {
+export function PublishedDialog({ listing, editing = false, onPreview, onShare, onFinish }: PublishedDialogProps) {
   // Random once per showing, not on every re-render.
   const confetti = useMemo(
     () =>
@@ -67,16 +69,20 @@ export function PublishedDialog({ listing, onPreview, onShare, onFinish }: Publi
 
       <div className={styles.dialog}>
         <span className={styles.livePill}>
-          <span className={styles.liveDot} /> LIVE ON ROOST
+          <span className={styles.liveDot} /> {editing ? 'LISTING UPDATED' : 'LIVE ON ROOST'}
         </span>
 
         <span className={styles.check}>
           <Icon name="check" size={46} />
         </span>
 
-        <h2 className={styles.title} id="published-title">You're Live on Roost! 🚀</h2>
+        <h2 className={styles.title} id="published-title">
+          {editing ? 'Changes Are Live! ✨' : "You're Live on Roost! 🚀"}
+        </h2>
         <p className={styles.subtitle}>
-          Your property is now visible to thousands of verified renters searching in your area.
+          {editing
+            ? 'Your property updates have been successfully synced across Roost.'
+            : 'Your property is now visible to thousands of verified renters searching in your area.'}
         </p>
 
         <div className={styles.summary}>

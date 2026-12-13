@@ -31,21 +31,27 @@ function load(key: string): DraftState {
 }
 
 /**
- * The listing form's state, kept in this browser as you go so a refresh or a
- * closed tab doesn't lose it (uploaded photos are already on the server, only
- * their links are kept here). Private to the signed-in user.
+ * The listing form's state. A new listing is kept in this browser as you go so
+ * a refresh or a closed tab doesn't lose it (uploaded photos are already on
+ * the server, only their links are kept here), private to the signed-in user.
+ * Changing an existing listing starts from the saved listing instead.
  */
-export function useListingDraft(userId: number) {
+export function useListingDraft(userId: number, existing?: { draft: ListingDraft; listingId: number }) {
   const key = `${STORAGE_PREFIX}${userId}`;
-  const [state, setState] = useState<DraftState>(() => load(key));
+  // An existing listing is the source of truth on the server, so changing it
+  // starts from that and isn't mixed with the saved new-listing form.
+  const [state, setState] = useState<DraftState>(() =>
+    existing ? { draft: existing.draft, listingId: existing.listingId, step: 0 } : load(key),
+  );
 
   useEffect(() => {
+    if (existing) return;
     try {
       localStorage.setItem(key, JSON.stringify(state));
     } catch {
       /* storage full or blocked: the form still works, it just won't survive a refresh */
     }
-  }, [key, state]);
+  }, [existing, key, state]);
 
   const updateDraft = useCallback(
     (change: Partial<ListingDraft> | ((d: ListingDraft) => ListingDraft)) =>
@@ -58,13 +64,14 @@ export function useListingDraft(userId: number) {
   const setStep = useCallback((step: number) => setState(s => ({ ...s, step })), []);
   const setListingId = useCallback((listingId: number) => setState(s => ({ ...s, listingId })), []);
   const discard = useCallback(() => {
+    if (existing) return;
     try {
       localStorage.removeItem(key);
     } catch {
       /* ignore */
     }
     setState(initialState());
-  }, [key]);
+  }, [existing, key]);
 
   return { ...state, updateDraft, setStep, setListingId, discard };
 }
