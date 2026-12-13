@@ -7,6 +7,7 @@ import styles from './Hosting.module.css';
 interface HostedListingCardProps {
   listing: HostedListing;
   busy: boolean;
+  onEdit: (listing: HostedListing) => void;
   onPublish: (listing: HostedListing) => void;
   onVerifyGps: (listing: HostedListing) => void;
   onToggleAvailability: (listing: HostedListing) => void;
@@ -36,6 +37,7 @@ function StatusBadge({ listing }: { listing: HostedListing }) {
 export function HostedListingCard({
   listing,
   busy,
+  onEdit,
   onPublish,
   onVerifyGps,
   onToggleAvailability,
@@ -99,6 +101,9 @@ export function HostedListingCard({
       )}
 
       <div className={styles.cardFooter}>
+        <button className={styles.editBtn} onClick={() => onEdit(listing)} disabled={busy} type="button">
+          <Icon name="pen-line" size={15} /> {isDraft ? 'Resume' : 'Edit'}
+        </button>
         <button
           className={styles.iconAction}
           onClick={() => onDelete(listing)}

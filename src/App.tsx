@@ -50,6 +50,7 @@ export function App() {
             <Route path="inspections" element={<MyInspectionsPage />} />
             <Route path="verify-phone" element={<PhoneVerificationPage />} />
             <Route path="hosting/new/wizard" element={<ListPropertyPage />} />
+            <Route path="hosting/edit/:id" element={<ListPropertyPage />} />
             <Route path="hosting/new" element={<ListingIntroPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="privacy" element={<PrivacyPolicyPage />} />

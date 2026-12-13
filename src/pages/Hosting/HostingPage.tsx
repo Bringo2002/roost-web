@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMyListings } from '../../hooks/useMyListings';
 import { ApiError } from '../../services/api';
@@ -40,6 +40,7 @@ function messageOf(error: unknown, fallback: string): string {
 export function HostingPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const list = useMyListings();
   const [busyIds, setBusyIds] = useState<Set<number>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
@@ -54,6 +55,14 @@ export function HostingPage() {
     setToast(message);
     setTimeout(() => setToast(null), durationMs);
   }, []);
+
+  // A message handed over by the listing editor after saving, shown once.
+  const arrivalToast = (location.state as { toast?: string } | null)?.toast;
+  useEffect(() => {
+    if (!arrivalToast) return;
+    notify(arrivalToast);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [arrivalToast, location.pathname, navigate, notify]);
 
   // Load the next page as the end of the list scrolls into view.
   const { loadMore } = list;
@@ -150,6 +159,8 @@ export function HostingPage() {
     });
   };
 
+  const editListing = (listing: HostedListing) => navigate(`/hosting/edit/${listing.id}`);
+
   const publishDraft = (listing: HostedListing) => {
     if (isBusy(listing.id)) return;
     return withBusy(listing.id, async () => {
@@ -160,22 +171,15 @@ export function HostingPage() {
         notify('Listing published');
       } catch (e) {
         const violations = e instanceof ApiError ? e.violations : [];
-        if (violations.length > 0) {
-          setConfirmation({
-            title: 'Could not publish',
-            message: `Fix these before publishing:\n${bulletList(violations.map(v => v.message))}`,
-            confirmLabel: 'OK',
-            cancelLabel: null,
-            onConfirm: () => undefined,
-          });
-        } else {
-          setConfirmation({
-            title: 'Could not publish',
-            message: "This usually means your phone isn't verified yet. Verify it now to publish?",
-            confirmLabel: 'Verify phone',
-            onConfirm: () => navigate('/verify-phone', { state: { returnTo: '/hosting' } }),
-          });
-        }
+        setConfirmation({
+          title: 'Could not publish',
+          message:
+            violations.length > 0
+              ? `Fix these before publishing:\n${bulletList(violations.map(v => v.message))}`
+              : "This usually means your phone isn't verified yet. Open the listing to verify and publish?",
+          confirmLabel: 'Open Listing',
+          onConfirm: () => navigate(`/hosting/edit/${listing.id}`),
+        });
       }
     });
   };
@@ -264,6 +268,7 @@ export function HostingPage() {
               key={listing.id}
               listing={listing}
               busy={isBusy(listing.id)}
+              onEdit={editListing}
               onPublish={publishDraft}
               onVerifyGps={verifyGps}
               onToggleAvailability={requestAvailabilityChange}

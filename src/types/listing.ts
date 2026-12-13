@@ -106,8 +106,6 @@ export interface ListingDraft {
   caretakerPhone: string;
   ownerName: string;
   ownerPhone: string;
-  /** One-time token the owner uses to endorse a caretaker's listing; made once per draft. */
-  endorsementToken: string | null;
   // Verification
   documentUrls: string[];
 }
@@ -149,7 +147,6 @@ export function emptyListingDraft(): ListingDraft {
     caretakerPhone: '',
     ownerName: '',
     ownerPhone: '',
-    endorsementToken: null,
     documentUrls: [],
   };
 }
@@ -226,27 +223,32 @@ export function validateStep(draft: ListingDraft, step: number): StepErrors {
 
 // ── Request body ────────────────────────────────────────────────────────
 
+/**
+ * The status to send when saving progress (not publishing). A listing that is
+ * already live keeps its status: the backend treats a missing status as
+ * PUBLISHED and an explicit DRAFT would take a live listing off the market.
+ */
+export function statusForProgressSave(editingStatus: string | null | undefined): string {
+  return editingStatus ?? 'DRAFT';
+}
+
 export interface PayloadOptions {
-  /** 'DRAFT' while the form is incomplete, 'PUBLISHED' on submit. */
-  status: 'DRAFT' | 'PUBLISHED';
+  /** 'DRAFT' while the form is incomplete, 'PUBLISHED' on submit; see statusForProgressSave. */
+  status: string;
   /** When editing, keep the listing's current values; new listings are available and unverified. */
   available?: boolean;
   verified?: boolean;
   country?: { code: string; dialCode: string; currencyCode?: string };
 }
 
-export function generateEndorsementToken(): string {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-}
-
 /**
  * The body for POST/PUT /api/properties. Keys, including the snake_case
  * duplicates and which ones are only present when filled in, are what the app
- * sends, except that owner-endorsement details are dropped for direct owners
- * (the form hides them, so they could only be left over from a role change). (The "free viewings" pledge is not sent: the backend has no
- * field for it, in the app or here.)
+ * sends, with three differences: owner-endorsement details are dropped for
+ * direct owners (the form hides them, so they could only be left over from a
+ * role change); the endorsement token and flag are not sent at all (the
+ * backend makes the token itself and never accepts either from a client); and
+ * the "free viewings" pledge is not sent, as the backend has no field for it.
  */
 export function buildPropertyPayload(draft: ListingDraft, options: PayloadOptions): Record<string, unknown> {
   const country = options.country ?? DEFAULT_COUNTRY;
@@ -303,14 +305,8 @@ export function buildPropertyPayload(draft: ListingDraft, options: PayloadOption
       : {}),
     caretakerLivesOnSite: draft.caretakerLivesOnSite,
     documentUrls: draft.documentUrls,
-    landlordEndorsed: false,
     ...(hasManager && ownerName !== '' ? { ownerVerifyName: ownerName } : {}),
-    ...(hasManager && ownerPhone !== ''
-      ? {
-          ownerVerifyPhone: formatPhone(ownerPhone, country.dialCode),
-          endorsementToken: draft.endorsementToken ?? generateEndorsementToken(),
-        }
-      : {}),
+    ...(hasManager && ownerPhone !== '' ? { ownerVerifyPhone: formatPhone(ownerPhone, country.dialCode) } : {}),
   };
 
   for (const { key } of AMENITY_OPTIONS) payload[key] = draft.amenities[key] ?? false;
