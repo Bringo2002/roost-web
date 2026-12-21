@@ -9,6 +9,7 @@ const MENU_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/hosting', label: 'My Properties', icon: 'home' },
   { to: '/saved', label: 'Saved Properties', icon: 'heart' },
   { to: '/inspections', label: 'My Inspections', icon: 'clipboard-check' },
+  { to: '/applications', label: 'My Applications', icon: 'file-text' },
   { to: '/messages', label: 'Messages', icon: 'message' },
   { to: '/settings', label: 'Account Settings', icon: 'settings' },
 ];
