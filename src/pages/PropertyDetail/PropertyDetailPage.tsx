@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getPropertyById, getSimilarProperties, recordView } from '../../services/properties';
 import { useSavedProperties } from '../../hooks/useSavedProperties';
+import { useAuth } from '../../contexts/AuthContext';
+import { Toast, useToast } from '../../components/Toast/Toast';
+import { canApplyFor } from '../../types/application';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
 import { getActiveAmenities, getManagementBadge, formatHouseType, getTotalMoveInCost } from '../../types/property';
@@ -18,6 +21,8 @@ export function PropertyDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
   const { isSaved, toggle } = useSavedProperties();
+  const { user } = useAuth();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!id) return;
@@ -89,6 +94,11 @@ export function PropertyDetailPage() {
           <button className={styles.contactBtn} type="button" onClick={() => navigate(`/messages?to=${p.owner?.id || ''}`)}>
             💬 Contact {p.landlordName || 'Owner'}
           </button>
+          {canApplyFor(p, user?.id) && (
+            <button className={styles.applyBtn} type="button" onClick={() => navigate(`/property/${p.id}/apply`)}>
+              Apply
+            </button>
+          )}
           <button
             className={styles.saveBtn}
             type="button"
@@ -159,6 +169,8 @@ export function PropertyDetailPage() {
           </div>
         </div>
       )}
+
+      <Toast message={toast} />
     </div>
   );
 }

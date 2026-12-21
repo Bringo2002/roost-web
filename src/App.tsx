@@ -17,6 +17,8 @@ import { InspectionWizardPage } from './pages/Inspections/InspectionWizardPage';
 import { PhoneVerificationPage } from './pages/PhoneVerification/PhoneVerificationPage';
 import { ListingIntroPage } from './pages/ListProperty/ListingIntroPage';
 import { ListPropertyPage } from './pages/ListProperty/ListPropertyPage';
+import { ApplyPage } from './pages/Apply/ApplyPage';
+import { MyApplicationsPage } from './pages/Applications/MyApplicationsPage';
 import { MyInspectionsPage } from './pages/Inspections/MyInspectionsPage';
 import { PrivacyPolicyPage } from './pages/Legal/PrivacyPolicyPage';
 import { DeleteAccountPage } from './pages/Legal/DeleteAccountPage';
@@ -38,6 +40,8 @@ export function App() {
             <Route index element={<HomePage />} />
             <Route path="search" element={<SearchPage />} />
             <Route path="property/:id" element={<PropertyDetailPage />} />
+            <Route path="property/:id/apply" element={<ApplyPage />} />
+            <Route path="applications" element={<MyApplicationsPage />} />
             <Route path="property/:id/inspection" element={<InspectionWizardPage />} />
             <Route path="property/:id/map" element={<Suspense fallback={null}><PropertyMapPage /></Suspense>} />
             <Route path="saved" element={<SavedPage />} />
