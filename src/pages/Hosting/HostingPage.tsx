@@ -15,6 +15,7 @@ import {
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { Icon, type IconName } from '../../components/Icon/Icon';
 import { HostedListingCard } from './HostedListingCard';
+import { ApplicationsSheet } from './ApplicationsSheet';
 import styles from './Hosting.module.css';
 
 const FILTER_CHIPS: { key: ListingFilter; label: string }[] = [
@@ -45,6 +46,7 @@ export function HostingPage() {
   const [busyIds, setBusyIds] = useState<Set<number>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [applicationsFor, setApplicationsFor] = useState<HostedListing | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -269,6 +271,7 @@ export function HostingPage() {
               listing={listing}
               busy={isBusy(listing.id)}
               onEdit={editListing}
+              onViewApplications={setApplicationsFor}
               onPublish={publishDraft}
               onVerifyGps={verifyGps}
               onToggleAvailability={requestAvailabilityChange}
@@ -283,6 +286,13 @@ export function HostingPage() {
         <button className={styles.loadMore} onClick={list.loadMore} disabled={list.loadingMore} type="button">
           {list.loadingMore ? 'Loading…' : 'Load more'}
         </button>
+      )}
+
+      {applicationsFor && (
+        <ApplicationsSheet
+          listing={{ id: applicationsFor.id, title: applicationsFor.title || 'Untitled Property' }}
+          onClose={() => setApplicationsFor(null)}
+        />
       )}
 
       {confirmation && (

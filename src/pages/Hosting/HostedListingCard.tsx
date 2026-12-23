@@ -8,6 +8,7 @@ interface HostedListingCardProps {
   listing: HostedListing;
   busy: boolean;
   onEdit: (listing: HostedListing) => void;
+  onViewApplications: (listing: HostedListing) => void;
   onPublish: (listing: HostedListing) => void;
   onVerifyGps: (listing: HostedListing) => void;
   onToggleAvailability: (listing: HostedListing) => void;
@@ -38,6 +39,7 @@ export function HostedListingCard({
   listing,
   busy,
   onEdit,
+  onViewApplications,
   onPublish,
   onVerifyGps,
   onToggleAvailability,
@@ -79,9 +81,13 @@ export function HostedListingCard({
         </div>
       </div>
 
-      {isDraft && (
+      {isDraft ? (
         <button className={styles.publishBtn} onClick={() => onPublish(listing)} disabled={busy} type="button">
           <Icon name="share" size={15} /> Publish
+        </button>
+      ) : (
+        <button className={styles.applicationsBtn} onClick={() => onViewApplications(listing)} type="button">
+          <Icon name="users" size={15} /> Applications
         </button>
       )}
 
