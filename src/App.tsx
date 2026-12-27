@@ -22,6 +22,7 @@ import { MyApplicationsPage } from './pages/Applications/MyApplicationsPage';
 import { MyInspectionsPage } from './pages/Inspections/MyInspectionsPage';
 import { PrivacyPolicyPage } from './pages/Legal/PrivacyPolicyPage';
 import { DeleteAccountPage } from './pages/Legal/DeleteAccountPage';
+import { EndorsementPage } from './pages/Endorsement/EndorsementPage';
 
 // Leaflet is heavy and only this screen needs it.
 const MapPage = lazy(() =>
@@ -56,6 +57,7 @@ export function App() {
             <Route path="hosting/new/wizard" element={<ListPropertyPage />} />
             <Route path="hosting/edit/:id" element={<ListPropertyPage />} />
             <Route path="hosting/new" element={<ListingIntroPage />} />
+            <Route path="endorse" element={<EndorsementPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="privacy" element={<PrivacyPolicyPage />} />
             <Route path="delete-account" element={<DeleteAccountPage />} />
