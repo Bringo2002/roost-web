@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { Icon, type IconName } from '../../components/Icon/Icon';
 import { HostedListingCard } from './HostedListingCard';
 import { ApplicationsSheet } from './ApplicationsSheet';
+import { endorsementShareUrl } from '../../utils/endorsement';
 import styles from './Hosting.module.css';
 
 const FILTER_CHIPS: { key: ListingFilter; label: string }[] = [
@@ -186,6 +187,18 @@ export function HostingPage() {
     });
   };
 
+  const openEndorsement = (listing: HostedListing) =>
+    navigate(`/endorse?token=${encodeURIComponent(listing.endorsementToken ?? '')}`);
+
+  const shareEndorsement = (listing: HostedListing) => {
+    if (!listing.endorsementToken) {
+      notify("This listing has no endorsement link yet.");
+      return;
+    }
+    const url = endorsementShareUrl(listing, listing.endorsementToken, window.location.origin);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   const { counts, filter } = list;
   const chipLabel = (key: ListingFilter, label: string) => {
     const count = { ALL: counts.total, PUBLISHED: counts.available, DRAFT: counts.drafts, RENTED: counts.rented }[key];
@@ -276,6 +289,8 @@ export function HostingPage() {
               onVerifyGps={verifyGps}
               onToggleAvailability={requestAvailabilityChange}
               onDelete={requestDelete}
+              onShareEndorsement={shareEndorsement}
+              onViewEndorsement={openEndorsement}
             />
           ))}
         </div>

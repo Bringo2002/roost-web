@@ -276,6 +276,14 @@ export function ProfilePage() {
         </div>
       )}
 
+      {user.role === 'LANDLORD' && (
+        <div className={styles.card}>
+          <button type="button" className={styles.submitBtn} onClick={() => navigate('/endorse')}>
+            Endorse a Caretaker / Agent
+          </button>
+        </div>
+      )}
+
       {/* ── Logout Section ── */}
       <button
         type="button"

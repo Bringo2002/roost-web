@@ -13,6 +13,8 @@ interface HostedListingCardProps {
   onVerifyGps: (listing: HostedListing) => void;
   onToggleAvailability: (listing: HostedListing) => void;
   onDelete: (listing: HostedListing) => void;
+  onShareEndorsement: (listing: HostedListing) => void;
+  onViewEndorsement: (listing: HostedListing) => void;
 }
 
 /** "12 Nov 2026" */
@@ -44,6 +46,8 @@ export function HostedListingCard({
   onVerifyGps,
   onToggleAvailability,
   onDelete,
+  onShareEndorsement,
+  onViewEndorsement,
 }: HostedListingCardProps) {
   const isDraft = listing.status === 'DRAFT';
   const isPublished = listing.status === 'PUBLISHED';
@@ -102,7 +106,17 @@ export function HostedListingCard({
       {hasManager && (
         <div className={`${styles.endorse} ${listing.landlordEndorsed ? styles.endorsed : ''}`}>
           <Icon name={listing.landlordEndorsed ? 'shield-check' : 'user-check'} size={15} />
-          {listing.landlordEndorsed ? 'Landlord Endorsed Listing' : 'Pending Owner Endorsement'}
+          <span className={styles.spacer}>
+            {listing.landlordEndorsed ? 'Landlord Endorsed Listing' : 'Pending Owner Endorsement'}
+          </span>
+          <button
+            type="button"
+            className={styles.endorseAction}
+            onClick={() => (listing.landlordEndorsed ? onViewEndorsement : onShareEndorsement)(listing)}
+          >
+            <Icon name={listing.landlordEndorsed ? 'check-circle' : 'share'} size={12} />
+            {listing.landlordEndorsed ? 'View Badge' : 'Send Link'}
+          </button>
         </div>
       )}
 

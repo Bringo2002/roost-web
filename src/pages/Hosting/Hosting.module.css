@@ -290,6 +290,23 @@ a.cardTitle:hover {
   font-weight: var(--font-weight-semibold);
 }
 
+.endorseAction {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px var(--space-2);
+  background: #f59e0b;
+  border: 0;
+  border-radius: 6px;
+  color: #000;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.endorsed .endorseAction {
+  background: #00C896;
+}
+
 .endorsed {
   background: color-mix(in srgb, #00C896 8%, transparent);
   border-color: color-mix(in srgb, #00C896 25%, transparent);
