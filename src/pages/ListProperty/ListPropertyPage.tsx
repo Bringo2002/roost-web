@@ -29,6 +29,8 @@ import { LocationStep } from './steps/LocationStep';
 import { AmenitiesStep } from './steps/AmenitiesStep';
 import { ContactStep } from './steps/ContactStep';
 import { ReviewStep } from './steps/ReviewStep';
+import { useListingVerification } from '../../hooks/useListingVerification';
+import type { PropertyVerification } from '../../types/verification';
 import { useDocumentUploads } from '../../hooks/useDocumentUploads';
 import { PublishedDialog, type PublishedListing } from './PublishedDialog';
 import styles from './ListProperty.module.css';
@@ -64,6 +66,7 @@ interface Editing {
   available: boolean;
   verified: boolean;
   existing: { draft: ListingDraft; listingId: number; step: number };
+  verification?: PropertyVerification | null;
 }
 
 /** Opens an existing listing (a draft to finish or a live one to change) in the form. */
@@ -89,6 +92,7 @@ function EditListing({ userId, listingId }: { userId: number; listingId: number 
           status: property.status,
           available: property.available,
           verified: property.verified,
+          verification: (property as { verification?: PropertyVerification | null }).verification,
           // Step 3 (Location) holds the document upload.
           existing: { draft: draftFromProperty(property), listingId, step: openDocuments ? 2 : 0 },
         },
@@ -176,6 +180,7 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
   }, []);
 
   const uploads = useDocumentUploads(updateDraft, notify);
+  const { verification, adopt } = useListingVerification(listingId, editing?.verification, updateDraft);
 
   const clErr = useCallback((key: string) => {
     setErrors(current => {
@@ -240,8 +245,10 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
       try {
         const saved = await saveListing(listingId, buildPropertyPayload(toSave, payloadOptions(progressStatus)));
         setListingId(saved.id);
-        await verifyGps(saved.id, verificationPayload(fix));
+        adopt(saved);
+        const checked = await verifyGps(saved.id, verificationPayload(fix));
         updateDraft({ gpsVerified: true });
+        adopt(checked);
       } catch (e) {
         // The pin stays and the card shows "Location captured"; the lister can retry.
         notify(gpsVerificationFailureMessage(e), 8000);
@@ -397,6 +404,7 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
           checkingGps={checkingGps}
           onCapture={captureLocation}
           uploads={uploads}
+          verification={verification}
         />
       ) : step === 3 ? (
         <AmenitiesStep draft={draft} updateDraft={updateDraft} />
