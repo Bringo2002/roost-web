@@ -278,6 +278,10 @@ export function ProfilePage() {
 
       {user.role === 'LANDLORD' && (
         <div className={styles.card}>
+          <button type="button" className={styles.submitBtn} onClick={() => navigate('/hosting/verification')}>
+            Landlord Verification Center
+          </button>
+          <p>Upload title deeds &amp; AI verification</p>
           <button type="button" className={styles.submitBtn} onClick={() => navigate('/endorse')}>
             Endorse a Caretaker / Agent
           </button>

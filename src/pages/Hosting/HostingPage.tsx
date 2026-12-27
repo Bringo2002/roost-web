@@ -236,6 +236,19 @@ export function HostingPage() {
         ))}
       </div>
 
+      <div className={styles.verifyBanner}>
+        <Icon name="shield-check" size={24} />
+        <div>
+          <strong>Landlord Verification Center</strong>
+          <p>
+            {counts.total === 0
+              ? 'Complete account & listing proof checks'
+              : `${counts.verified}/${counts.total} Listings Fully Verified`}
+          </p>
+        </div>
+        <button type="button" onClick={() => navigate('/hosting/verification')}>Manage</button>
+      </div>
+
       <div className={styles.chips} role="group" aria-label="Filter listings">
         {FILTER_CHIPS.map(chip => (
           <button

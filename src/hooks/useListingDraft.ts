@@ -36,12 +36,12 @@ function load(key: string): DraftState {
  * the server, only their links are kept here), private to the signed-in user.
  * Changing an existing listing starts from the saved listing instead.
  */
-export function useListingDraft(userId: number, existing?: { draft: ListingDraft; listingId: number }) {
+export function useListingDraft(userId: number, existing?: { draft: ListingDraft; listingId: number; step?: number }) {
   const key = `${STORAGE_PREFIX}${userId}`;
   // An existing listing is the source of truth on the server, so changing it
   // starts from that and isn't mixed with the saved new-listing form.
   const [state, setState] = useState<DraftState>(() =>
-    existing ? { draft: existing.draft, listingId: existing.listingId, step: 0 } : load(key),
+    existing ? { draft: existing.draft, listingId: existing.listingId, step: existing.step ?? 0 } : load(key),
   );
 
   useEffect(() => {
