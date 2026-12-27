@@ -1,9 +1,9 @@
 import { api, ApiError } from './api';
+import type { PropertyVerification } from '../types/verification';
 
 export interface SavedListing {
   id: number;
-  /** Verification state returned by the backend; typed when the verification hub lands. */
-  verification?: unknown;
+  verification?: PropertyVerification | null;
 }
 
 /** The backend's own reason when it has one: "make sure you're at the property" is wrong advice for an address it couldn't find. */
