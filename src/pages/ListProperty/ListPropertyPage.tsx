@@ -29,6 +29,7 @@ import { LocationStep } from './steps/LocationStep';
 import { AmenitiesStep } from './steps/AmenitiesStep';
 import { ContactStep } from './steps/ContactStep';
 import { ReviewStep } from './steps/ReviewStep';
+import { useDocumentUploads } from '../../hooks/useDocumentUploads';
 import { PublishedDialog, type PublishedListing } from './PublishedDialog';
 import styles from './ListProperty.module.css';
 
@@ -172,6 +173,8 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
     setTimeout(() => setToast(null), durationMs);
   }, []);
 
+  const uploads = useDocumentUploads(updateDraft, notify);
+
   const clErr = useCallback((key: string) => {
     setErrors(current => {
       if (!(key in current)) return current;
@@ -251,6 +254,11 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
   // to is shown beside the field it belongs to.
   const publish = async () => {
     if (busy || publishing) return;
+    // Publishing now would leave the document off the listing.
+    if (uploads.uploading) {
+      notify('Your document is still uploading. Try again in a moment.');
+      return;
+    }
     for (let s = 0; s < STEP_COUNT - 1; s++) {
       const found = validateStep(draft, s);
       if (Object.keys(found).length > 0) {
@@ -386,6 +394,7 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
           clearError={clErr}
           checkingGps={checkingGps}
           onCapture={captureLocation}
+          uploads={uploads}
         />
       ) : step === 3 ? (
         <AmenitiesStep draft={draft} updateDraft={updateDraft} />

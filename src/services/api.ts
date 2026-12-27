@@ -31,8 +31,9 @@ export function setRefreshHandler(fn: () => Promise<boolean>): void {
   _refreshFn = fn;
 }
 
-function headers(): Record<string, string> {
-  const h: Record<string, string> = { 'Content-Type': 'application/json' };
+function headers(body?: unknown): Record<string, string> {
+  // For a file upload the browser sets the multipart content type itself.
+  const h: Record<string, string> = body instanceof FormData ? {} : { 'Content-Type': 'application/json' };
   const token = getAuthToken();
   if (token) h['Authorization'] = `Bearer ${token}`;
   return h;
@@ -91,17 +92,19 @@ async function handleResponse<T>(response: Response): Promise<T> {
   throw new ApiError(extractError(body, fallback), response.status, extractViolations(body));
 }
 
-async function request<T>(method: string, endpoint: string, body?: unknown): Promise<T> {
+const encode = (body: unknown): BodyInit => (body instanceof FormData ? body : JSON.stringify(body));
+
+async function request<T>(method: string, endpoint: string, body?: unknown, timeoutMs = 15000): Promise<T> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const opts: RequestInit = {
       method,
-      headers: headers(),
+      headers: headers(body),
       signal: controller.signal,
     };
-    if (body !== undefined) opts.body = JSON.stringify(body);
+    if (body !== undefined) opts.body = encode(body);
 
     const response = await fetch(endpoint, opts);
     return await handleResponse<T>(response);
@@ -109,9 +112,9 @@ async function request<T>(method: string, endpoint: string, body?: unknown): Pro
     if (err instanceof ApiError && err.message === 'TOKEN_REFRESHED') {
       const retryOpts: RequestInit = {
         method,
-        headers: headers(),
+        headers: headers(body),
       };
-      if (body !== undefined) retryOpts.body = JSON.stringify(body);
+      if (body !== undefined) retryOpts.body = encode(body);
       const response = await fetch(endpoint, retryOpts);
       return await handleResponse<T>(response);
     }
@@ -127,7 +130,8 @@ async function request<T>(method: string, endpoint: string, body?: unknown): Pro
 
 export const api = {
   get: <T>(endpoint: string) => request<T>('GET', endpoint),
-  post: <T>(endpoint: string, body?: unknown) => request<T>('POST', endpoint, body),
+  post: <T>(endpoint: string, body?: unknown, timeoutMs?: number) => request<T>('POST', endpoint, body, timeoutMs),
+  upload: <T>(endpoint: string, form: FormData) => request<T>('POST', endpoint, form, 60000),
   put: <T>(endpoint: string, body: unknown) => request<T>('PUT', endpoint, body),
   patch: <T>(endpoint: string, body: unknown) => request<T>('PATCH', endpoint, body),
   delete: <T>(endpoint: string) => request<T>('DELETE', endpoint),

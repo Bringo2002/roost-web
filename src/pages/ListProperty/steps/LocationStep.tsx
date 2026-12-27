@@ -4,6 +4,8 @@ import { geolocationPermission, getCurrentFix } from '../../../services/location
 import { reverseGeocodeArea } from '../../../services/geocoding';
 import { Icon } from '../../../components/Icon/Icon';
 import { TextField } from '../fields';
+import { DocumentsSection } from './DocumentsSection';
+import type { DocumentUploads } from '../../../hooks/useDocumentUploads';
 import styles from '../ListProperty.module.css';
 
 interface LocationStepProps {
@@ -13,11 +15,12 @@ interface LocationStepProps {
   clearError: (key: string) => void;
   checkingGps: boolean;
   onCapture: () => void;
+  uploads: DocumentUploads;
 }
 
 const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
 
-export function LocationStep({ draft, updateDraft, errors, clearError, checkingGps, onCapture }: LocationStepProps) {
+export function LocationStep({ draft, updateDraft, errors, clearError, checkingGps, onCapture, uploads }: LocationStepProps) {
   const suggestionStarted = useRef(false);
 
   // On arriving, suggest the area from where the lister is, but only when
@@ -98,6 +101,8 @@ export function LocationStep({ draft, updateDraft, errors, clearError, checkingG
           </button>
         </div>
       )}
+
+      <DocumentsSection documents={draft.documentUrls} uploads={uploads} />
     </div>
   );
 }
