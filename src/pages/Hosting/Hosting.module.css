@@ -499,3 +499,8 @@ a.cardTitle:hover {
 .applicationsBtn:hover {
   border-color: var(--color-gold);
 }
+
+.verifyBanner { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent); border-radius: var(--radius-lg); color: var(--color-success); }
+.verifyBanner div { flex: 1; color: var(--color-text-primary); font-size: var(--font-size-sm); }
+.verifyBanner p { color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.verifyBanner button { padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--color-success); color: #000; font-weight: var(--font-weight-bold); cursor: pointer; }

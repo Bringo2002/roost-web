@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { ApiError } from '../../services/api';
 import { becomeHost, isPhoneVerified } from '../../services/users';
@@ -63,12 +63,13 @@ interface Editing {
   status: string;
   available: boolean;
   verified: boolean;
-  existing: { draft: ListingDraft; listingId: number };
+  existing: { draft: ListingDraft; listingId: number; step: number };
 }
 
 /** Opens an existing listing (a draft to finish or a live one to change) in the form. */
 function EditListing({ userId, listingId }: { userId: number; listingId: number }) {
   const navigate = useNavigate();
+  const openDocuments = Boolean((useLocation().state as { documents?: boolean } | null)?.documents);
   const [state, setState] = useState<
     { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; editing: Editing }
   >({ kind: 'loading' });
@@ -88,13 +89,14 @@ function EditListing({ userId, listingId }: { userId: number; listingId: number 
           status: property.status,
           available: property.available,
           verified: property.verified,
-          existing: { draft: draftFromProperty(property), listingId },
+          // Step 3 (Location) holds the document upload.
+          existing: { draft: draftFromProperty(property), listingId, step: openDocuments ? 2 : 0 },
         },
       });
     } catch (e) {
       setState({ kind: 'error', message: e instanceof Error && e.message ? e.message : 'Check your connection and try again.' });
     }
-  }, [listingId]);
+  }, [listingId, openDocuments]);
 
   useEffect(() => {
     load();

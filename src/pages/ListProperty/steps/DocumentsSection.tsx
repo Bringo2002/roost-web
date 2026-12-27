@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { DOC_TYPES, documentTitle, type DocCheck, type DocType } from '../../../services/documents';
 import type { DocumentUploads } from '../../../hooks/useDocumentUploads';
 import { Icon, type IconName } from '../../../components/Icon/Icon';
@@ -18,8 +19,16 @@ export function DocumentsSection({ documents, uploads }: { documents: string[]; 
   const input = useRef<HTMLInputElement>(null);
   const busy = uploads.uploading || uploads.analyzing;
 
+  // Sent here from the Verification Center: bring the upload into view. (A
+  // browser won't open the file picker without a tap, as the app does.)
+  const section = useRef<HTMLElement>(null);
+  const wanted = Boolean((useLocation().state as { documents?: boolean } | null)?.documents);
+  useEffect(() => {
+    if (wanted) section.current?.scrollIntoView?.({ block: 'center' });
+  }, [wanted]);
+
   return (
-    <section className={styles.section}>
+    <section className={styles.section} ref={section}>
       <h3 className={styles.title}>Upload Verification Documents</h3>
       <p className={styles.hint}>Attach document proof (PDF, JPG, PNG) to confirm landlord authorization.</p>
 
