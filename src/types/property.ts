@@ -1,12 +1,4 @@
 import type { PropertyVerification } from './verification';
-export interface NearbyFacility {
-  name: string;
-  category: 'mall' | 'hospital' | 'road';
-  distanceMeters: number;
-  lat: number;
-  lng: number;
-}
-
 export type PropertyType = 'RENTAL' | 'SALE' | 'SHORT_STAY';
 export type HouseType = 'BEDSITTER' | 'ONE_BEDROOM' | 'TWO_BEDROOM' | 'THREE_BEDROOM' | 'FOUR_BEDROOM' | 'STUDIO' | 'MANSION' | 'VILLA' | 'TOWNHOUSE' | 'BUNGALOW' | 'PENTHOUSE';
 export type PropertyStatus = 'DRAFT' | 'PUBLISHED' | 'TAKEN' | 'HIDDEN' | 'PENDING_REVIEW';
@@ -99,7 +91,8 @@ export interface Property {
   listedAt?: string;
   lastConfirmedAt?: string;
   country: string;
-  nearbyFacilities: NearbyFacility[];
+  /** A JSON string from the backend; read it with parseNearby. */
+  nearbyFacilities?: string | null;
   customAmenities: string[];
   managerRole: ManagerRole;
   caretakerName?: string;

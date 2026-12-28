@@ -71,7 +71,7 @@ export function buildPreviewProperty(draft: ListingDraft): Property {
     viewCount: 0,
     saveCount: 0,
     country: DEFAULT_COUNTRY.code,
-    nearbyFacilities: [],
+    nearbyFacilities: null,
     customAmenities: draft.customAmenities,
     managerRole: draft.managerRole,
     caretakerName: hasManager ? draft.caretakerName.trim() : undefined,
