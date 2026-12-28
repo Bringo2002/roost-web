@@ -54,6 +54,16 @@ import {
   Users,
   Video,
   X,
+  Bus,
+  Fuel,
+  Hospital,
+  Landmark,
+  Pill,
+  Route,
+  School,
+  ShoppingBag,
+  ShoppingCart,
+  Utensils,
   type LucideProps,
 } from 'lucide-react';
 
@@ -115,6 +125,16 @@ const ICONS = {
   'cloud-check': CloudCheck,
   'cloud-off': CloudOff,
   'shield-check': ShieldCheck,
+  bus: Bus,
+  fuel: Fuel,
+  hospital: Hospital,
+  bank: Landmark,
+  pill: Pill,
+  road: Route,
+  school: School,
+  bag: ShoppingBag,
+  cart: ShoppingCart,
+  restaurant: Utensils,
 } as const;
 
 export type IconName = keyof typeof ICONS;

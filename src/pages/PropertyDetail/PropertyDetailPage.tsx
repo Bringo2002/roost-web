@@ -9,6 +9,7 @@ import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
 import { FairPrice } from '../../components/MarketPrice/FairPrice';
 import { MarketPriceIndex } from '../../components/MarketPrice/MarketPriceIndex';
 import { CautionCard } from '../../components/CautionCard/CautionCard';
+import { Nearby } from '../../components/Nearby/Nearby';
 import { TrustCard } from '../../components/TrustCard/TrustCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
 import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
@@ -137,6 +138,8 @@ export function PropertyDetailPage() {
           </div>
         </div>
       )}
+
+      <Nearby facilities={p.nearbyFacilities} />
 
       {/* Move-in Costs */}
       <div className={styles.section}>
