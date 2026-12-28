@@ -10,6 +10,7 @@ import { FairPrice } from '../../components/MarketPrice/FairPrice';
 import { MarketPriceIndex } from '../../components/MarketPrice/MarketPriceIndex';
 import { CautionCard } from '../../components/CautionCard/CautionCard';
 import { Nearby } from '../../components/Nearby/Nearby';
+import { ReportActions } from '../../components/Report/ReportActions';
 import { TrustCard } from '../../components/TrustCard/TrustCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
 import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
@@ -129,6 +130,8 @@ export function PropertyDetailPage() {
       {/* Keyed so a failed avatar doesn't carry over to the next listing. */}
       <TrustCard key={p.id} property={p} />
 
+      <ReportActions key={`fee-${p.id}`} variant="viewingFee" propertyId={p.id} />
+
       {/* Amenities */}
       {amenities.length > 0 && (
         <div className={styles.section}>
@@ -175,6 +178,8 @@ export function PropertyDetailPage() {
       <MarketPriceIndex listingId={p.id} country={p.country} />
 
       <InspectionActionCard propertyId={p.id} />
+
+      <ReportActions key={`report-${p.id}`} variant="listing" propertyId={p.id} />
 
       {/* Similar Properties */}
       {similar.length > 0 && (
