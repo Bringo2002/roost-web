@@ -8,6 +8,7 @@ import { canApplyFor } from '../../types/application';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
 import { FairPrice } from '../../components/MarketPrice/FairPrice';
 import { MarketPriceIndex } from '../../components/MarketPrice/MarketPriceIndex';
+import { CautionCard } from '../../components/CautionCard/CautionCard';
 import { TrustCard } from '../../components/TrustCard/TrustCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
 import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
@@ -115,6 +116,8 @@ export function PropertyDetailPage() {
           </button>
         </div>
       </div>
+
+      <CautionCard key={p.id} riskFlags={p.riskFlags} />
 
       {/* Description */}
       <div className={styles.section}>
