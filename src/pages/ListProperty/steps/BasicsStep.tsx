@@ -8,6 +8,8 @@ import {
   type StepErrors,
 } from '../../../types/listing';
 import { ChipGroup, Stepper, TextField } from '../fields';
+import { RentAdvisor } from './RentAdvisor';
+import type { RentRange } from '../../../services/rentEstimate';
 import styles from '../ListProperty.module.css';
 
 interface BasicsStepProps {
@@ -15,9 +17,10 @@ interface BasicsStepProps {
   updateDraft: (change: Partial<ListingDraft>) => void;
   errors: StepErrors;
   clearError: (key: string) => void;
+  estimateRent: () => Promise<RentRange | null>;
 }
 
-export function BasicsStep({ draft, updateDraft, errors, clearError }: BasicsStepProps) {
+export function BasicsStep({ draft, updateDraft, errors, clearError, estimateRent }: BasicsStepProps) {
   return (
     <div className={styles.stepBody}>
       <h2 className={styles.stepTitle}>Basic Information</h2>
@@ -62,6 +65,15 @@ export function BasicsStep({ draft, updateDraft, errors, clearError }: BasicsSte
           onChange={deposit => updateDraft({ deposit })}
         />
       </div>
+
+      <RentAdvisor
+        draft={draft}
+        estimate={estimateRent}
+        onApply={price => {
+          updateDraft({ price });
+          clearError('price');
+        }}
+      />
 
       <span className={styles.sectionLabel}>Utility Breakdown &amp; Additional Fees</span>
       <div className={styles.threeCol}>
