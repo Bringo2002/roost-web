@@ -6,8 +6,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Toast, useToast } from '../../components/Toast/Toast';
 import { canApplyFor } from '../../types/application';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
+import { TrustCard } from '../../components/TrustCard/TrustCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
-import { getActiveAmenities, getManagementBadge, formatHouseType, getTotalMoveInCost } from '../../types/property';
+import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
 import type { Property } from '../../types/property';
 import { formatPrice } from '../../utils/format';
 import styles from './PropertyDetail.module.css';
@@ -83,9 +84,12 @@ export function PropertyDetailPage() {
           <h1 className={styles.title}>{p.title}</h1>
           <div className={styles.location}>📍 {p.location}</div>
           <div className={styles.badges}>
-            {p.verified && <span className={`${styles.badge} ${styles.badgeVerified}`}>✓ Verified</span>}
+            <span className={`${styles.badge} ${styles.badgeType}`}>{p.available ? 'Available' : 'Taken'}</span>
+            {p.verified && <span className={`${styles.badge} ${styles.badgeVerified}`}>Verified Listing</span>}
+            {!p.verified && p.gpsVerified && <span className={`${styles.badge} ${styles.badgeType}`}>GPS Confirmed</span>}
+            {!p.verified && p.documentCount > 0 && <span className={`${styles.badge} ${styles.badgeType}`}>Doc Attached</span>}
+            {p.communityVerified && <span className={`${styles.badge} ${styles.badgeType}`}>Community Verified</span>}
             <span className={`${styles.badge} ${styles.badgeType}`}>{formatHouseType(p.houseType)}</span>
-            <span className={`${styles.badge} ${styles.badgeManager}`}>{getManagementBadge(p)}</span>
           </div>
         </div>
         <div className={styles.priceBox}>
@@ -114,6 +118,9 @@ export function PropertyDetailPage() {
         <h2 className={styles.sectionTitle}>Description</h2>
         <div className={styles.descText}>{p.description}</div>
       </div>
+
+      {/* Keyed so a failed avatar doesn't carry over to the next listing. */}
+      <TrustCard key={p.id} property={p} />
 
       {/* Amenities */}
       {amenities.length > 0 && (

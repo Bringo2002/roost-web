@@ -1,0 +1,17 @@
+.card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.verified { border-color: var(--color-success); }
+.host { display: flex; align-items: center; gap: var(--space-3); }
+.avatar { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-full); object-fit: cover; background: var(--color-text-primary); color: var(--color-bg); font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
+.name { display: flex; align-items: center; gap: 4px; }
+.role { display: inline-block; margin: 4px 0; padding: 2px var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-xs); }
+.endorsed { background: var(--color-text-primary); color: var(--color-bg); }
+.muted { display: block; color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.heading { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.pills { display: flex; gap: var(--space-2); }
+.pill { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; background: none; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-secondary); font-size: var(--font-size-xs); cursor: pointer; }
+.done { color: var(--color-success); border-color: var(--color-success); }
+.banner { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-success-bg); color: var(--color-success); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); }
+.backdrop { position: fixed; inset: 0; z-index: var(--z-toast); display: flex; align-items: center; justify-content: center; padding: var(--space-4); background: rgba(0, 0, 0, 0.6); }
+.sheet { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; padding: var(--space-5); background: var(--color-surface-raised); border-radius: var(--radius-lg); }
+.proof { display: flex; gap: var(--space-3); }
+.gotIt { padding: var(--space-3); border: 0; border-radius: var(--radius-lg); background: var(--color-text-primary); color: var(--color-bg); font-weight: var(--font-weight-bold); cursor: pointer; }
