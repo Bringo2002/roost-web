@@ -6,6 +6,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Toast, useToast } from '../../components/Toast/Toast';
 import { canApplyFor } from '../../types/application';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
+import { FairPrice } from '../../components/MarketPrice/FairPrice';
+import { MarketPriceIndex } from '../../components/MarketPrice/MarketPriceIndex';
 import { TrustCard } from '../../components/TrustCard/TrustCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
 import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
@@ -91,6 +93,7 @@ export function PropertyDetailPage() {
             {p.communityVerified && <span className={`${styles.badge} ${styles.badgeType}`}>Community Verified</span>}
             <span className={`${styles.badge} ${styles.badgeType}`}>{formatHouseType(p.houseType)}</span>
           </div>
+          <FairPrice key={p.id} property={p} />
         </div>
         <div className={styles.priceBox}>
           <div className={styles.price}>{formatPrice(p.price, p.country)}</div>
@@ -162,6 +165,8 @@ export function PropertyDetailPage() {
           </div>
         </div>
       </div>
+
+      <MarketPriceIndex listingId={p.id} country={p.country} />
 
       <InspectionActionCard propertyId={p.id} />
 
