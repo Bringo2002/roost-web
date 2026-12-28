@@ -1,3 +1,4 @@
+import type { PropertyVerification } from './verification';
 export interface NearbyFacility {
   name: string;
   category: 'mall' | 'hospital' | 'road';
@@ -23,13 +24,6 @@ export interface PropertyOwner {
   responseTime?: string;
 }
 
-export interface PropertyVerification {
-  gpsVerified: boolean;
-  documentVerified: boolean;
-  communityVerified: boolean;
-  phoneVerified: boolean;
-  identityVerified: boolean;
-}
 
 export interface Property {
   id: number;
