@@ -31,6 +31,7 @@ import { ContactStep } from './steps/ContactStep';
 import { ReviewStep } from './steps/ReviewStep';
 import { useListingVerification } from '../../hooks/useListingVerification';
 import type { PropertyVerification } from '../../types/verification';
+import { getRentEstimate } from '../../services/rentEstimate';
 import { useDocumentUploads } from '../../hooks/useDocumentUploads';
 import { PublishedDialog, type PublishedListing } from './PublishedDialog';
 import styles from './ListProperty.module.css';
@@ -204,6 +205,20 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
       return;
     }
     if (step < STEP_COUNT - 1) goTo(step + 1);
+  };
+
+  // The backend estimates from a saved listing. Drafts are saved first so it
+  // sees what's on screen; a live listing isn't, because saving would publish
+  // the changes before the lister asked to.
+  const estimateRent = async () => {
+    let id = listingId;
+    if (!isLive) {
+      const saved = await saveListing(id, buildPropertyPayload(draft, payloadOptions(progressStatus)));
+      setListingId(saved.id);
+      adopt(saved);
+      id = saved.id;
+    }
+    return getRentEstimate(id!);
   };
 
   // Pin the listing to where the lister is standing, then ask the backend to
@@ -394,7 +409,7 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
       {step === 0 ? (
         <PhotosStep draft={draft} updateDraft={updateDraft} error={errors.photos} notify={notify} />
       ) : step === 1 ? (
-        <BasicsStep draft={draft} updateDraft={updateDraft} errors={errors} clearError={clErr} />
+        <BasicsStep draft={draft} updateDraft={updateDraft} errors={errors} clearError={clErr} estimateRent={estimateRent} />
       ) : step === 2 ? (
         <LocationStep
           draft={draft}
