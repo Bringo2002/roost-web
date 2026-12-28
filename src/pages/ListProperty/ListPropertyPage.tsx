@@ -226,6 +226,15 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
   // reading against the saved pin and address.
   const captureLocation = async () => {
     if (checkingGps) return;
+    // On a listing that isn't a draft, the new pin is public as soon as it's saved.
+    if (
+      isLive &&
+      !window.confirm(
+        "This saves your current position as this listing's pin straight away. Continue only if you're at the property.",
+      )
+    ) {
+      return;
+    }
     setCheckingGps(true);
     try {
       const fix = await getVerificationFix();
@@ -258,9 +267,19 @@ function ListingForm({ userId, editing }: { userId: number; editing?: Editing })
       }
 
       try {
-        const saved = await saveListing(listingId, buildPropertyPayload(toSave, payloadOptions(progressStatus)));
+        // Verifying needs the pin and address saved first. A draft can take the
+        // whole form; otherwise only those go over what renters already see,
+        // and the rest waits for Save.
+        let outgoing = toSave;
+        if (isLive) {
+          const current = draftFromProperty(await getPropertyById(listingId!));
+          const { latitude, longitude, locationConfirmed, gpsVerified, location, suggestedLocation } = toSave;
+          outgoing = { ...current, latitude, longitude, locationConfirmed, gpsVerified, location, suggestedLocation };
+        }
+        const saved = await saveListing(listingId, buildPropertyPayload(outgoing, payloadOptions(progressStatus)));
         setListingId(saved.id);
         adopt(saved);
+        if (isLive) notify('Location saved to your listing. Your other changes are saved when you tap Save.', 6000);
         const checked = await verifyGps(saved.id, verificationPayload(fix));
         updateDraft({ gpsVerified: true });
         adopt(checked);
