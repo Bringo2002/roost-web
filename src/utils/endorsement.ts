@@ -1,9 +1,6 @@
 import type { HostedListing } from '../types/hosting';
+import { whatsappNumber } from './phone';
 
-/** wa.me wants international digits only: no "+", spaces or trunk "0". */
-function whatsappNumber(phone: string): string {
-  return phone.replace(/\D/g, '').replace(/^2540/, '254').replace(/^0/, '254');
-}
 
 /**
  * A WhatsApp link with the app's endorsement request. Without an owner number,

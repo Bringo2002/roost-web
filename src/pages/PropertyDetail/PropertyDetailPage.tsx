@@ -11,6 +11,7 @@ import { MarketPriceIndex } from '../../components/MarketPrice/MarketPriceIndex'
 import { CautionCard } from '../../components/CautionCard/CautionCard';
 import { Nearby } from '../../components/Nearby/Nearby';
 import { ReportActions } from '../../components/Report/ReportActions';
+import { CallButton, Contacts } from '../../components/Contacts/Contacts';
 import { TrustCard } from '../../components/TrustCard/TrustCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
 import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
@@ -104,6 +105,7 @@ export function PropertyDetailPage() {
           <button className={styles.contactBtn} type="button" onClick={() => navigate(`/messages?to=${p.owner?.id || ''}`)}>
             💬 Contact {p.landlordName || 'Owner'}
           </button>
+          <CallButton property={p} className={styles.saveBtn} />
           {canApplyFor(p, user?.id) && (
             <button className={styles.applyBtn} type="button" onClick={() => navigate(`/property/${p.id}/apply`)}>
               Apply
@@ -129,6 +131,8 @@ export function PropertyDetailPage() {
 
       {/* Keyed so a failed avatar doesn't carry over to the next listing. */}
       <TrustCard key={p.id} property={p} />
+
+      <Contacts property={p} />
 
       <ReportActions key={`fee-${p.id}`} variant="viewingFee" propertyId={p.id} />
 
