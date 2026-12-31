@@ -1,3 +1,4 @@
+import { trackListing } from './listingEvents';
 import { api } from './api';
 import type { Property } from '../types/property';
 
@@ -57,6 +58,7 @@ export async function getSavedProperties(): Promise<Property[]> {
 
 export async function saveProperty(id: number): Promise<void> {
   await api.post<void>(`/api/properties/${id}/save`);
+  trackListing(id, 'SAVE');
 }
 
 export async function unsaveProperty(id: number): Promise<void> {
