@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getPropertyById, getSimilarProperties, recordView } from '../../services/properties';
+import { trackListing } from '../../services/listingEvents';
 import { useSavedProperties } from '../../hooks/useSavedProperties';
 import { useAuth } from '../../contexts/AuthContext';
 import { Toast, useToast } from '../../components/Toast/Toast';
@@ -42,6 +43,7 @@ export function PropertyDetailPage() {
       .then(p => {
         setProperty(p);
         recordView(pid).catch(() => {});
+        trackListing(pid, 'CLICK');
         return getSimilarProperties(pid);
       })
       .then(s => setSimilar(s))
@@ -103,7 +105,10 @@ export function PropertyDetailPage() {
         <div className={styles.priceBox}>
           <div className={styles.price}>{formatPrice(p.price, p.country)}</div>
           {p.type === 'RENTAL' && <div className={styles.pricePeriod}>per month</div>}
-          <button className={styles.contactBtn} type="button" onClick={() => navigate(`/messages?to=${p.owner?.id || ''}`)}>
+          <button className={styles.contactBtn} type="button" onClick={() => {
+            trackListing(p.id, 'CHAT_STARTED');
+            navigate(`/messages?to=${p.owner?.id || ''}`);
+          }}>
             💬 Contact {p.landlordName || 'Owner'}
           </button>
           <CallButton property={p} className={styles.saveBtn} />

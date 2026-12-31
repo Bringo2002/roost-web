@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import { useImpression } from '../../hooks/useImpression';
+import type { ListingEventSource } from '../../services/listingEvents';
 import type { Property } from '../../types/property';
 import { formatHouseType } from '../../types/property';
 import { formatPrice } from '../../utils/format';
@@ -9,11 +11,14 @@ interface PropertyCardProps {
   property: Property;
   isSaved?: boolean;
   onToggleSave?: (id: number) => void;
+  /** The feed showing the card; impressions are only reported for feeds. */
+  source?: ListingEventSource;
 }
 
-export function PropertyCard({ property, isSaved = false, onToggleSave }: PropertyCardProps) {
+export function PropertyCard({ property, isSaved = false, onToggleSave, source }: PropertyCardProps) {
   const navigate = useNavigate();
   const p = property;
+  const cardRef = useImpression(p.id, source);
   const imgSrc = p.imageUrls?.[0] || p.imageUrl;
   const imageCount = p.imageUrls?.length || 0;
 
@@ -26,6 +31,7 @@ export function PropertyCard({ property, isSaved = false, onToggleSave }: Proper
 
   return (
     <article
+      ref={cardRef}
       className={`${styles.card} ${!p.available ? styles.unavailable : ''}`}
       onClick={handleClick}
       role="button"

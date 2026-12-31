@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { trackListing } from '../../services/listingEvents';
 import { useNavigate } from 'react-router-dom';
 import { useProperties } from '../../hooks/useProperties';
 import { useSavedProperties } from '../../hooks/useSavedProperties';
@@ -57,7 +58,10 @@ function FeedCard({ property, isSaved, onToggleSave }: {
           </button>
           <button
             className={styles.actionBtn}
-            onClick={() => navigate(`/messages?to=${property.owner?.id || ''}`)}
+            onClick={() => {
+              trackListing(property.id, 'CHAT_STARTED');
+              navigate(`/messages?to=${property.owner?.id || ''}`);
+            }}
             type="button"
           >
             ✉ Message

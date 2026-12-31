@@ -110,7 +110,7 @@ export function SearchPage() {
       ) : (
         <div className={styles.grid}>
           {properties.map(p => (
-            <PropertyCard key={p.id} property={p} isSaved={isSaved(p.id)} onToggleSave={toggle} />
+            <PropertyCard key={p.id} property={p} source="SEARCH" isSaved={isSaved(p.id)} onToggleSave={toggle} />
           ))}
         </div>
       )}

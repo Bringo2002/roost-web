@@ -132,6 +132,7 @@ export function HomePage() {
               <PropertyCard
                 key={p.id}
                 property={p}
+                source="HOME_NEARBY"
                 isSaved={isSaved(p.id)}
                 onToggleSave={toggle}
               />
