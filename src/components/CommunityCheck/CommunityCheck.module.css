@@ -1,0 +1,9 @@
+.card { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-5); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.title { font-size: var(--font-size-base); }
+.muted { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.form { display: flex; flex-direction: column; gap: var(--space-3); }
+.question { border: 0; padding: 0; margin: 0; font-size: var(--font-size-sm); }
+.question label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-right: var(--space-6); cursor: pointer; }
+.button { min-height: 44px; background: none; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-primary); font-weight: var(--font-weight-semibold); cursor: pointer; }
+.button:disabled { opacity: 0.5; cursor: default; }
+.error { color: var(--color-error); font-size: var(--font-size-sm); }

@@ -12,6 +12,7 @@ import { CautionCard } from '../../components/CautionCard/CautionCard';
 import { Nearby } from '../../components/Nearby/Nearby';
 import { ReportActions } from '../../components/Report/ReportActions';
 import { CallButton, Contacts } from '../../components/Contacts/Contacts';
+import { CommunityCheck } from '../../components/CommunityCheck/CommunityCheck';
 import { TrustCard } from '../../components/TrustCard/TrustCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
 import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
@@ -182,6 +183,8 @@ export function PropertyDetailPage() {
       <MarketPriceIndex listingId={p.id} country={p.country} />
 
       <InspectionActionCard propertyId={p.id} />
+
+      <CommunityCheck key={p.id} propertyId={p.id} />
 
       <ReportActions key={`report-${p.id}`} variant="listing" propertyId={p.id} />
 
