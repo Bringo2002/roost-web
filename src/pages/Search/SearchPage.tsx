@@ -4,7 +4,9 @@ import { useProperties } from '../../hooks/useProperties';
 import { useSavedProperties } from '../../hooks/useSavedProperties';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
 import type { PropertyFilters } from '../../services/properties';
-import { HOUSE_TYPES, SORTS, houseTypeFilter, sortFilter, type SortChoice } from '../../utils/searchFilters';
+import { HOUSE_TYPES, SORTS, sortFilter, type SortChoice } from '../../utils/searchFilters';
+import { matchesIntent, parseSearch, searchFilterParams, type SheetFilters } from '../../utils/searchIntent';
+import { addRecentSearch, clearRecentSearches, getRecentSearches, removeRecentSearch } from '../../utils/recentSearches';
 import styles from './Search.module.css';
 
 const TOGGLES = [
@@ -31,28 +33,30 @@ export function SearchPage() {
   const [sort, setSort] = useState<SortChoice>('');
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
   const [notice, setNotice] = useState('');
-  const [applied, setApplied] = useState<PropertyFilters>(qFromUrl ? { q: qFromUrl } : {});
+  const [applied, setApplied] = useState<{ text: string; sheet: SheetFilters }>({ text: qFromUrl, sheet: {} });
+  const [recent, setRecent] = useState(getRecentSearches);
 
   // The header's search box changes the URL while this page is already open.
   useEffect(() => {
     setSearch(qFromUrl);
-    setApplied(current => ({ ...current, q: qFromUrl || undefined }));
+    setApplied(current => ({ ...current, text: qFromUrl }));
+    setRecent(addRecentSearch(qFromUrl));
   }, [qFromUrl]);
 
   const { isSaved, toggle } = useSavedProperties();
   // The order applies at once; the other filters wait for the Search button.
-  const filters: PropertyFilters = { ...applied, ...sortFilter(sort, position), size: 40 };
-  const { properties, isLoading, error } = useProperties(filters);
+  const filters: PropertyFilters = { ...searchFilterParams(applied.text, applied.sheet), ...sortFilter(sort, position), size: 40 };
+  const { properties: found, isLoading, error } = useProperties(filters);
+  const intent = parseSearch(applied.text);
+  const properties = found.filter(p => matchesIntent(p, intent));
 
-  const handleApply = () => {
-    const next: PropertyFilters = {
-      ...houseTypeFilter(houseType, Number(bedrooms)),
-      ...toggles,
-    };
-    if (search.trim()) next.q = search.trim();
-    if (minPrice) next.minPrice = Number(minPrice);
-    if (maxPrice) next.maxPrice = Number(maxPrice);
-    setApplied(next);
+  const handleApply = (text = search) => {
+    const sheet: SheetFilters = { houseType, ...toggles };
+    if (bedrooms) sheet.bedrooms = Number(bedrooms);
+    if (minPrice) sheet.minPrice = Number(minPrice);
+    if (maxPrice) sheet.maxPrice = Number(maxPrice);
+    setApplied({ text, sheet });
+    setRecent(addRecentSearch(text));
   };
 
   const chooseSort = (choice: SortChoice) => {
@@ -86,7 +90,7 @@ export function SearchPage() {
           <input
             id="search-q"
             className={styles.filterInput}
-            placeholder="Location, name..."
+            placeholder="e.g. bedsitter Kilimani under 15k"
             value={search}
             onChange={e => setSearch(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') handleApply(); }}
@@ -129,10 +133,23 @@ export function SearchPage() {
             </label>
           ))}
         </div>
-        <button className={styles.applyBtn} onClick={handleApply} type="button">
+        <button className={styles.applyBtn} onClick={() => handleApply()} type="button">
           Search
         </button>
       </div>
+
+      {recent.length > 0 && (
+        <div className={styles.recent}>
+          <span className={styles.filterLabel}>Recent searches</span>
+          {recent.map(text => (
+            <span key={text} className={styles.chip}>
+              <button type="button" onClick={() => { setSearch(text); handleApply(text); }}>{text}</button>
+              <button type="button" aria-label={`Remove ${text}`} onClick={() => setRecent(removeRecentSearch(text))}>×</button>
+            </span>
+          ))}
+          <button type="button" className={styles.clear} onClick={() => setRecent(clearRecentSearches())}>Clear</button>
+        </div>
+      )}
 
       <div className={styles.toolbar}>
         <div className={styles.results}>
