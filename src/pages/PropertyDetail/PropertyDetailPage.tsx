@@ -14,6 +14,7 @@ import { Nearby } from '../../components/Nearby/Nearby';
 import { ReportActions } from '../../components/Report/ReportActions';
 import { CallButton, Contacts } from '../../components/Contacts/Contacts';
 import { CommunityCheck } from '../../components/CommunityCheck/CommunityCheck';
+import { Gallery } from '../../components/Gallery/Gallery';
 import { TrustCard } from '../../components/TrustCard/TrustCard';
 import { InspectionActionCard } from '../../components/InspectionActionCard/InspectionActionCard';
 import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
@@ -28,7 +29,6 @@ export function PropertyDetailPage() {
   const [similar, setSimilar] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [imageIndex, setImageIndex] = useState(0);
   const { isSaved, toggle } = useSavedProperties();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -65,27 +65,7 @@ export function PropertyDetailPage() {
         ← Back
       </button>
 
-      {/* Gallery */}
-      {images.length > 0 && (
-        <div className={styles.gallery}>
-          <img src={images[imageIndex]} alt={`${p.title} ${imageIndex + 1}`} className={styles.galleryImg} />
-          {images.length > 1 && (
-            <>
-              <button
-                className={`${styles.galleryNav} ${styles.galleryPrev}`}
-                onClick={() => setImageIndex(i => (i - 1 + images.length) % images.length)}
-                type="button"
-              >‹</button>
-              <button
-                className={`${styles.galleryNav} ${styles.galleryNext}`}
-                onClick={() => setImageIndex(i => (i + 1) % images.length)}
-                type="button"
-              >›</button>
-              <span className={styles.galleryCounter}>{imageIndex + 1} / {images.length}</span>
-            </>
-          )}
-        </div>
-      )}
+      <Gallery key={p.id} photos={images} videoUrl={p.videoUrl} title={p.title} />
 
       {/* Header */}
       <div className={styles.header}>
