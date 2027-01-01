@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getPropertyById, getSimilarProperties, recordView } from '../../services/properties';
 import { trackListing } from '../../services/listingEvents';
@@ -21,6 +21,8 @@ import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../t
 import type { Property } from '../../types/property';
 import { formatPrice } from '../../utils/format';
 import styles from './PropertyDetail.module.css';
+
+const MapPreview = lazy(() => import('../../components/MapPreview/MapPreview'));
 
 export function PropertyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -130,6 +132,13 @@ export function PropertyDetailPage() {
             {amenities.map(a => <span key={a} className={styles.amenity}>{a}</span>)}
           </div>
         </div>
+      )}
+
+      {!!p.latitude && !!p.longitude && (
+        // Loaded on demand so the map library stays out of the first download.
+        <Suspense fallback={null}>
+          <MapPreview key={p.id} propertyId={p.id} lat={p.latitude} lng={p.longitude} />
+        </Suspense>
       )}
 
       <Nearby facilities={p.nearbyFacilities} />
