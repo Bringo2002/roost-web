@@ -14,54 +14,6 @@
 }
 .backBtn:hover { color: var(--color-text-primary); }
 
-.gallery {
-  position: relative;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  margin-bottom: var(--space-6);
-  aspect-ratio: 16 / 9;
-  background: var(--color-surface);
-}
-
-.galleryImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.galleryNav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
-  color: white;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background var(--transition-fast);
-}
-.galleryNav:hover { background: rgba(0,0,0,0.8); }
-.galleryPrev { left: var(--space-3); }
-.galleryNext { right: var(--space-3); }
-
-.galleryCounter {
-  position: absolute;
-  bottom: var(--space-3);
-  right: var(--space-3);
-  padding: var(--space-1) var(--space-3);
-  background: rgba(0,0,0,0.6);
-  border-radius: var(--radius-sm);
-  color: white;
-  font-size: var(--font-size-xs);
-}
-
 .header {
   display: flex;
   justify-content: space-between;
