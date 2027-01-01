@@ -288,6 +288,12 @@ export function ProfilePage() {
         </div>
       )}
 
+      <div className={styles.card}>
+        <button type="button" className={styles.submitBtn} onClick={() => navigate(`/hosts/${user.id}`)}>
+          View public profile
+        </button>
+      </div>
+
       {/* ── Logout Section ── */}
       <button
         type="button"

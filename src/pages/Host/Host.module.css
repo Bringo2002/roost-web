@@ -1,0 +1,20 @@
+.page { max-width: 900px; margin: 0 auto; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.header { display: flex; align-items: center; gap: var(--space-3); }
+.title { flex: 1; font-size: var(--font-size-lg); text-align: center; }
+.iconButton { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: none; border: 0; color: var(--color-text-primary); cursor: pointer; }
+.center { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-6); }
+.hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.avatar { display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: var(--radius-full); object-fit: cover; background: var(--color-text-primary); color: var(--color-bg); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
+.role { display: flex; align-items: center; gap: 4px; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.actions { display: flex; gap: var(--space-2); }
+.actions a, .retry { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); background: none; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-primary); text-decoration: none; cursor: pointer; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.stats div { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); text-align: center; }
+.stats dd { margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
+.stats dt, .muted { display: block; color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.heading { font-size: var(--font-size-sm); }
+.credentials { list-style: none; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.credentials li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); }
+.credentials li + li { border-top: 1px solid var(--color-border); }
+.credentials div { flex: 1; font-size: var(--font-size-sm); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-4); }
