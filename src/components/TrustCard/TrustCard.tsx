@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getManagementBadge, type Property } from '../../types/property';
 import { responseTimeLabel, trustChecks, verifiedBanner } from '../../utils/trust';
 import { Icon } from '../Icon/Icon';
@@ -37,6 +38,7 @@ export function TrustCard({ property: p }: { property: Property }) {
           </strong>
           <span className={`${styles.role} ${endorsed ? styles.endorsed : ''}`}>{getManagementBadge(p)}</span>
           <span className={styles.muted}>{responseTimeLabel(p.owner?.responseTime)}</span>
+          {p.owner?.id && <Link className={styles.profile} to={`/hosts/${p.owner.id}`}>View host profile</Link>}
         </div>
       </div>
 

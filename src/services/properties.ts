@@ -93,6 +93,6 @@ export async function verifyGps(id: number, lat: number, lng: number): Promise<u
 }
 
 export async function getPropertiesByOwner(ownerId: number): Promise<Property[]> {
-  const data = await api.get<Property[]>(`/api/properties/by-owner/${ownerId}`);
+  const data = await api.get<Property[]>(`/api/properties/by-owner/${ownerId}?size=100`);
   return Array.isArray(data) ? data : [];
 }
