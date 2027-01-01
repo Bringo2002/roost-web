@@ -6,17 +6,15 @@ import { useSavedProperties } from '../../hooks/useSavedProperties';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
 import type { PropertyFilters } from '../../services/properties';
 import styles from './Home.module.css';
+import { houseTypeFilter } from '../../utils/searchFilters';
 
-const CATEGORIES = [
+const CATEGORIES: { label: string; filter: PropertyFilters }[] = [
   { label: 'All', filter: {} },
-  { label: 'Rentals', filter: { type: 'RENTAL' } },
-  { label: 'For Sale', filter: { type: 'SALE' } },
-  { label: 'Short Stay', filter: { type: 'SHORT_STAY' } },
-  { label: 'Bedsitter', filter: { houseType: 'BEDSITTER' } },
-  { label: '1 Bedroom', filter: { houseType: 'ONE_BEDROOM' } },
-  { label: '2 Bedroom', filter: { houseType: 'TWO_BEDROOM' } },
-  { label: '3 Bedroom', filter: { houseType: 'THREE_BEDROOM' } },
-  { label: 'Studio', filter: { houseType: 'STUDIO' } },
+  { label: 'Bedsitter', filter: houseTypeFilter('BEDSITTER') },
+  { label: '1 Bedroom', filter: houseTypeFilter('1BR') },
+  { label: '2 Bedroom', filter: houseTypeFilter('2BR') },
+  { label: '3 Bedroom+', filter: houseTypeFilter('3BR+') },
+  { label: 'Studio', filter: houseTypeFilter('STUDIO') },
   { label: 'Furnished', filter: { furnished: true } },
   { label: 'Verified Only', filter: { verified: true } },
 ];
