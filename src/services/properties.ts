@@ -2,20 +2,23 @@ import { trackListing } from './listingEvents';
 import { api } from './api';
 import type { Property } from '../types/property';
 
+/** The parameters GET /api/properties/filter reads. */
 export interface PropertyFilters {
-  search?: string;
-  location?: string;
+  q?: string;
+  /** The house type, despite the name. */
   type?: string;
-  houseType?: string;
   minPrice?: number;
   maxPrice?: number;
   bedrooms?: number;
   furnished?: boolean;
+  parking?: boolean;
+  wifi?: boolean;
+  water?: boolean;
+  security?: boolean;
   verified?: boolean;
   country?: string;
   lat?: number;
   lng?: number;
-  radius?: number;
   page?: number;
   size?: number;
   sort?: string;

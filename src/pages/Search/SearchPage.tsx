@@ -1,41 +1,79 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProperties } from '../../hooks/useProperties';
 import { useSavedProperties } from '../../hooks/useSavedProperties';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
 import type { PropertyFilters } from '../../services/properties';
+import { HOUSE_TYPES, SORTS, houseTypeFilter, sortFilter, type SortChoice } from '../../utils/searchFilters';
 import styles from './Search.module.css';
+
+const TOGGLES = [
+  { key: 'furnished', label: 'Furnished' },
+  { key: 'parking', label: 'Parking' },
+  { key: 'wifi', label: 'Wi-Fi' },
+  { key: 'water', label: 'Water' },
+  { key: 'security', label: 'Security' },
+  { key: 'verified', label: 'Verified only' },
+] as const;
+
+type Toggle = (typeof TOGGLES)[number]['key'];
 
 export function SearchPage() {
   const [searchParams] = useSearchParams();
   const qFromUrl = searchParams.get('q') || '';
 
   const [search, setSearch] = useState(qFromUrl);
-  const [type, setType] = useState('');
   const [houseType, setHouseType] = useState('');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [bedrooms, setBedrooms] = useState('');
-  const [appliedFilters, setAppliedFilters] = useState<PropertyFilters>({
-    search: qFromUrl || undefined,
-    country: 'KE',
-    size: 40,
-  });
+  const [toggles, setToggles] = useState<Partial<Record<Toggle, boolean>>>({});
+  const [sort, setSort] = useState<SortChoice>('');
+  const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
+  const [notice, setNotice] = useState('');
+  const [applied, setApplied] = useState<PropertyFilters>(qFromUrl ? { q: qFromUrl } : {});
+
+  // The header's search box changes the URL while this page is already open.
+  useEffect(() => {
+    setSearch(qFromUrl);
+    setApplied(current => ({ ...current, q: qFromUrl || undefined }));
+  }, [qFromUrl]);
 
   const { isSaved, toggle } = useSavedProperties();
-
-  const filters = useMemo(() => appliedFilters, [appliedFilters]);
+  // The order applies at once; the other filters wait for the Search button.
+  const filters: PropertyFilters = { ...applied, ...sortFilter(sort, position), size: 40 };
   const { properties, isLoading, error } = useProperties(filters);
 
   const handleApply = () => {
-    const f: PropertyFilters = { country: 'KE', size: 40 };
-    if (search.trim()) f.search = search.trim();
-    if (type) f.type = type;
-    if (houseType) f.houseType = houseType;
-    if (minPrice) f.minPrice = Number(minPrice);
-    if (maxPrice) f.maxPrice = Number(maxPrice);
-    if (bedrooms) f.bedrooms = Number(bedrooms);
-    setAppliedFilters(f);
+    const next: PropertyFilters = {
+      ...houseTypeFilter(houseType, Number(bedrooms)),
+      ...toggles,
+    };
+    if (search.trim()) next.q = search.trim();
+    if (minPrice) next.minPrice = Number(minPrice);
+    if (maxPrice) next.maxPrice = Number(maxPrice);
+    setApplied(next);
+  };
+
+  const chooseSort = (choice: SortChoice) => {
+    setNotice('');
+    if (choice !== 'nearest' || position) {
+      setSort(choice);
+      return;
+    }
+    const denied = () => setNotice('Allow location access to see the nearest listings first.');
+    if (!navigator.geolocation) {
+      denied();
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      found => {
+        setPosition({ lat: found.coords.latitude, lng: found.coords.longitude });
+        setSort('nearest');
+      },
+      denied,
+      { timeout: 10_000 },
+    );
   };
 
   return (
@@ -44,8 +82,9 @@ export function SearchPage() {
 
       <div className={styles.filters}>
         <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Keyword</label>
+          <label className={styles.filterLabel} htmlFor="search-q">Keyword</label>
           <input
+            id="search-q"
             className={styles.filterInput}
             placeholder="Location, name..."
             value={search}
@@ -54,37 +93,23 @@ export function SearchPage() {
           />
         </div>
         <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Type</label>
-          <select className={styles.filterSelect} value={type} onChange={e => setType(e.target.value)}>
-            <option value="">All</option>
-            <option value="RENTAL">Rental</option>
-            <option value="SALE">For Sale</option>
-            <option value="SHORT_STAY">Short Stay</option>
-          </select>
-        </div>
-        <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>House Type</label>
-          <select className={styles.filterSelect} value={houseType} onChange={e => setHouseType(e.target.value)}>
+          <label className={styles.filterLabel} htmlFor="search-house">House Type</label>
+          <select id="search-house" className={styles.filterSelect} value={houseType} onChange={e => setHouseType(e.target.value)}>
             <option value="">Any</option>
-            <option value="BEDSITTER">Bedsitter</option>
-            <option value="ONE_BEDROOM">1 Bedroom</option>
-            <option value="TWO_BEDROOM">2 Bedroom</option>
-            <option value="THREE_BEDROOM">3 Bedroom</option>
-            <option value="FOUR_BEDROOM">4 Bedroom</option>
-            <option value="STUDIO">Studio</option>
+            {HOUSE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
         </div>
         <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Min Price</label>
-          <input className={styles.filterInput} type="number" placeholder="0" value={minPrice} onChange={e => setMinPrice(e.target.value)} />
+          <label className={styles.filterLabel} htmlFor="search-min">Min Price</label>
+          <input id="search-min" className={styles.filterInput} type="number" placeholder="0" value={minPrice} onChange={e => setMinPrice(e.target.value)} />
         </div>
         <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Max Price</label>
-          <input className={styles.filterInput} type="number" placeholder="Any" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} />
+          <label className={styles.filterLabel} htmlFor="search-max">Max Price</label>
+          <input id="search-max" className={styles.filterInput} type="number" placeholder="Any" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} />
         </div>
         <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Bedrooms</label>
-          <select className={styles.filterSelect} value={bedrooms} onChange={e => setBedrooms(e.target.value)}>
+          <label className={styles.filterLabel} htmlFor="search-beds">Bedrooms</label>
+          <select id="search-beds" className={styles.filterSelect} value={bedrooms} onChange={e => setBedrooms(e.target.value)}>
             <option value="">Any</option>
             <option value="1">1+</option>
             <option value="2">2+</option>
@@ -92,14 +117,35 @@ export function SearchPage() {
             <option value="4">4+</option>
           </select>
         </div>
+        <div className={styles.toggles}>
+          {TOGGLES.map(t => (
+            <label key={t.key}>
+              <input
+                type="checkbox"
+                checked={!!toggles[t.key]}
+                onChange={e => setToggles(current => ({ ...current, [t.key]: e.target.checked || undefined }))}
+              />
+              {t.label}
+            </label>
+          ))}
+        </div>
         <button className={styles.applyBtn} onClick={handleApply} type="button">
           Search
         </button>
       </div>
 
-      <div className={styles.results}>
-        {!isLoading && !error && `${properties.length} properties found`}
+      <div className={styles.toolbar}>
+        <div className={styles.results}>
+          {!isLoading && !error && `${properties.length} properties found`}
+        </div>
+        <label className={styles.filterLabel}>
+          Sort by{' '}
+          <select className={styles.filterSelect} value={sort} onChange={e => chooseSort(e.target.value as SortChoice)}>
+            {SORTS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
+        </label>
       </div>
+      {notice && <p className={styles.error} role="alert">{notice}</p>}
 
       {isLoading ? (
         <div className={styles.loading}><div className={styles.spinner} /></div>
@@ -110,7 +156,13 @@ export function SearchPage() {
       ) : (
         <div className={styles.grid}>
           {properties.map(p => (
-            <PropertyCard key={p.id} property={p} source="SEARCH" isSaved={isSaved(p.id)} onToggleSave={toggle} />
+            <PropertyCard
+              key={p.id}
+              property={p}
+              source={sort === 'recommended' ? 'SEARCH_RECOMMENDED' : 'SEARCH'}
+              isSaved={isSaved(p.id)}
+              onToggleSave={toggle}
+            />
           ))}
         </div>
       )}

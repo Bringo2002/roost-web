@@ -2,7 +2,7 @@ import { api, getAuthToken } from './api';
 
 /** Interaction reporting for listing ranking, batched like the app's. */
 export type ListingEventType = 'IMPRESSION' | 'CLICK' | 'SAVE' | 'CHAT_STARTED';
-export type ListingEventSource = 'HOME_NEARBY' | 'SEARCH';
+export type ListingEventSource = 'HOME_NEARBY' | 'SEARCH' | 'SEARCH_RECOMMENDED';
 
 interface ListingEvent {
   propertyId: number;
