@@ -10,7 +10,6 @@ function returnPath(state: unknown): string {
 }
 
 export function LoginPage() {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +19,9 @@ export function LoginPage() {
   const { login, signup, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [mode, setMode] = useState<'login' | 'signup'>(
+    (location.state as { mode?: unknown } | null)?.mode === 'signup' ? 'signup' : 'login',
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -23,6 +23,8 @@ import { MyInspectionsPage } from './pages/Inspections/MyInspectionsPage';
 import { PrivacyPolicyPage } from './pages/Legal/PrivacyPolicyPage';
 import { DeleteAccountPage } from './pages/Legal/DeleteAccountPage';
 import { VerificationCenterPage } from './pages/Verification/VerificationCenterPage';
+import { WelcomePage } from './pages/Welcome/WelcomePage';
+import { FirstVisit } from './pages/Welcome/FirstVisit';
 import { AboutPage } from './pages/About/AboutPage';
 import { BlockedUsersPage } from './pages/Blocked/BlockedUsersPage';
 import { HostProfilePage } from './pages/Host/HostProfilePage';
@@ -41,8 +43,9 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="welcome" element={<WelcomePage />} />
           <Route element={<AppLayout />}>
-            <Route index element={<HomePage />} />
+            <Route index element={<FirstVisit><HomePage /></FirstVisit>} />
             <Route path="search" element={<SearchPage />} />
             <Route path="property/:id" element={<PropertyDetailPage />} />
             <Route path="property/:id/apply" element={<ApplyPage />} />
