@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useProperties } from '../../hooks/useProperties';
 import { useSavedProperties } from '../../hooks/useSavedProperties';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
@@ -30,8 +30,10 @@ export function SearchPage() {
   const [maxPrice, setMaxPrice] = useState('');
   const [bedrooms, setBedrooms] = useState('');
   const [toggles, setToggles] = useState<Partial<Record<Toggle, boolean>>>({});
-  const [sort, setSort] = useState<SortChoice>('');
-  const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
+  // Onboarding passes the location it was given, so nearest comes first.
+  const shared = (useLocation().state as { position?: { lat: number; lng: number } } | null)?.position;
+  const [sort, setSort] = useState<SortChoice>(shared ? 'nearest' : '');
+  const [position, setPosition] = useState<{ lat: number; lng: number } | null>(shared ?? null);
   const [notice, setNotice] = useState('');
   const [applied, setApplied] = useState<{ text: string; sheet: SheetFilters }>({ text: qFromUrl, sheet: {} });
   const [recent, setRecent] = useState(getRecentSearches);
