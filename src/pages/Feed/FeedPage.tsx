@@ -6,6 +6,7 @@ import { useSavedProperties } from '../../hooks/useSavedProperties';
 import { formatPrice } from '../../utils/format';
 import { formatHouseType } from '../../types/property';
 import type { Property } from '../../types/property';
+import { Icon } from '../../components/Icon/Icon';
 import styles from './Feed.module.css';
 
 function FeedCard({ property, isSaved, onToggleSave }: {
@@ -36,15 +37,15 @@ function FeedCard({ property, isSaved, onToggleSave }: {
           {property.title}
         </div>
         <div className={styles.cardLocation}>
-          📍 {property.location}
+          <Icon name="map-pin" size={14} /> {property.location}
         </div>
 
         <div className={styles.cardMeta}>
-          <span className={styles.metaItem}>🛏 {formatHouseType(property.houseType)}</span>
-          <span className={styles.metaItem}>🚿 {property.bathrooms} Bath</span>
-          {property.furnished && <span className={styles.metaItem}>🪑 Furnished</span>}
+          <span className={styles.metaItem}><Icon name="bed" size={14} /> {formatHouseType(property.houseType)}</span>
+          <span className={styles.metaItem}><Icon name="bath" size={14} /> {property.bathrooms} Bath</span>
+          {property.furnished && <span className={styles.metaItem}>Furnished</span>}
           {property.verified && (
-            <span className={styles.verifiedBadge}>✓ Verified</span>
+            <span className={styles.verifiedBadge}><Icon name="check-circle" size={12} /> Verified</span>
           )}
         </div>
 
@@ -54,7 +55,7 @@ function FeedCard({ property, isSaved, onToggleSave }: {
             onClick={() => onToggleSave(property.id)}
             type="button"
           >
-            {isSaved ? '♥' : '♡'} {isSaved ? 'Saved' : 'Save'}
+            <Icon name="heart" size={16} fill={isSaved ? 'currentColor' : 'none'} /> {isSaved ? 'Saved' : 'Save'}
           </button>
           <button
             className={styles.actionBtn}
@@ -64,7 +65,7 @@ function FeedCard({ property, isSaved, onToggleSave }: {
             }}
             type="button"
           >
-            ✉ Message
+            <Icon name="message" size={16} /> Message
           </button>
           <span className={styles.actionSpacer} />
           <button

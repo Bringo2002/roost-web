@@ -20,6 +20,7 @@ import { InspectionActionCard } from '../../components/InspectionActionCard/Insp
 import { getActiveAmenities, formatHouseType, getTotalMoveInCost } from '../../types/property';
 import type { Property } from '../../types/property';
 import { formatPrice } from '../../utils/format';
+import { Icon } from '../../components/Icon/Icon';
 import styles from './PropertyDetail.module.css';
 
 const MapPreview = lazy(() => import('../../components/MapPreview/MapPreview'));
@@ -73,7 +74,7 @@ export function PropertyDetailPage() {
       <div className={styles.header}>
         <div className={styles.headerInfo}>
           <h1 className={styles.title}>{p.title}</h1>
-          <div className={styles.location}>📍 {p.location}</div>
+          <div className={styles.location}><Icon name="map-pin" size={14} /> {p.location}</div>
           <div className={styles.badges}>
             <span className={`${styles.badge} ${styles.badgeType}`}>{p.available ? 'Available' : 'Taken'}</span>
             {p.verified && <span className={`${styles.badge} ${styles.badgeVerified}`}>Verified Listing</span>}
@@ -91,7 +92,7 @@ export function PropertyDetailPage() {
             trackListing(p.id, 'CHAT_STARTED');
             navigate(`/messages?to=${p.owner?.id || ''}`);
           }}>
-            💬 Contact {p.landlordName || 'Owner'}
+            <Icon name="message" size={16} /> Contact {p.landlordName || 'Owner'}
           </button>
           <CallButton property={p} className={styles.saveBtn} />
           {canApplyFor(p, user?.id) && (
@@ -104,7 +105,7 @@ export function PropertyDetailPage() {
             type="button"
             onClick={() => toggle(p.id)}
           >
-            {isSaved(p.id) ? '♥ Saved' : '♡ Save'}
+            <Icon name="heart" size={16} fill={isSaved(p.id) ? 'currentColor' : 'none'} /> {isSaved(p.id) ? 'Saved' : 'Save'}
           </button>
         </div>
       </div>

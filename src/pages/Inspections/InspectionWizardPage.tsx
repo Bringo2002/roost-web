@@ -445,7 +445,7 @@ export function InspectionWizardPage() {
           <SectionHeader title="METER READINGS" />
           <div className={styles.meterRow}>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>⚡ Electricity Meter</span>
+              <span className={styles.fieldLabel}><Icon name="gauge" size={14} /> Electricity Meter</span>
               <input
                 className={styles.input}
                 inputMode="numeric"
@@ -454,7 +454,7 @@ export function InspectionWizardPage() {
               />
             </label>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>💧 Water Meter</span>
+              <span className={styles.fieldLabel}><Icon name="gauge" size={14} /> Water Meter</span>
               <input
                 className={styles.input}
                 inputMode="numeric"

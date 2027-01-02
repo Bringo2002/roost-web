@@ -5,6 +5,7 @@ import { useProperties } from '../../hooks/useProperties';
 import { useSavedProperties } from '../../hooks/useSavedProperties';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
 import type { PropertyFilters } from '../../services/properties';
+import { Icon } from '../../components/Icon/Icon';
 import styles from './Home.module.css';
 import { houseTypeFilter } from '../../utils/searchFilters';
 
@@ -118,7 +119,7 @@ export function HomePage() {
           <div className={styles.error}>{error}</div>
         ) : properties.length === 0 ? (
           <div className={styles.emptyState}>
-            <div className={styles.emptyIcon}>🏠</div>
+            <div className={styles.emptyIcon}><Icon name="home" size={48} /></div>
             <div className={styles.emptyTitle}>No properties found</div>
             <div className={styles.emptyDesc}>
               Try adjusting your filters or check back later for new listings.
