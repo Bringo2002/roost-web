@@ -1,0 +1,4 @@
+.editor { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); max-width: 140px; }
+.photo { display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; border-radius: var(--radius-full); object-fit: cover; background: var(--color-text-primary); color: var(--color-bg); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
+.action { min-height: 32px; background: none; border: 0; color: var(--color-text-secondary); font-size: var(--font-size-xs); text-decoration: underline; cursor: pointer; }
+.error { color: var(--color-error); font-size: var(--font-size-xs); text-align: center; }
