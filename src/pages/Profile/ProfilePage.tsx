@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { updateProfile, changePassword, becomeLister } from '../../services/users';
+import { AvatarEditor } from '../../components/Avatar/AvatarEditor';
 import styles from './Profile.module.css';
 
 export function ProfilePage() {
@@ -137,13 +138,12 @@ export function ProfilePage() {
     <div className={styles.page}>
       {/* ── Profile Header Card ── */}
       <div className={styles.headerCard}>
-        <div className={styles.avatar}>
-          {user.avatarUrl ? (
-            <img src={user.avatarUrl} alt={user.name} className={styles.avatarImg} />
-          ) : (
-            <span>{userInitial}</span>
-          )}
-        </div>
+        <AvatarEditor
+          avatarUrl={user.avatarUrl}
+          name={user.name}
+          initial={userInitial}
+          onSaved={refreshUser}
+        />
         <div className={styles.headerInfo}>
           <h1 className={styles.name}>{user.name || 'Anonymous User'}</h1>
           <p className={styles.email}>{user.email}</p>
@@ -294,6 +294,9 @@ export function ProfilePage() {
         </button>
         <button type="button" className={styles.submitBtn} onClick={() => navigate('/blocked-users')}>
           Blocked users
+        </button>
+        <button type="button" className={styles.submitBtn} onClick={() => navigate('/about')}>
+          About Roost
         </button>
       </div>
 
