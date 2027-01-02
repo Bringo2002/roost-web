@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { getConversations, getMessages } from '../../services/users';
 import { formatTimeAgo } from '../../utils/format';
 import type { ConversationSummary, Message } from '../../types/user';
+import { Icon } from '../../components/Icon/Icon';
 import styles from './Messages.module.css';
 
 // Messages are end-to-end encrypted and the web app can't decrypt them yet,
@@ -85,7 +86,7 @@ export function MessagesPage() {
           <div className={styles.loading}><div className={styles.spinner} /></div>
         ) : conversations.length === 0 ? (
           <div className={styles.emptyState}>
-            <span className={styles.emptyIcon}>✉</span>
+            <span className={styles.emptyIcon}><Icon name="inbox" size={48} /></span>
             <span className={styles.emptyTitle}>No conversations yet</span>
             <span className={styles.emptyDesc}>Contact a property owner to start a conversation.</span>
           </div>
@@ -145,7 +146,7 @@ export function MessagesPage() {
               <div className={styles.loading}><div className={styles.spinner} /></div>
             ) : messages.length === 0 ? (
               <div className={styles.emptyState}>
-                <span className={styles.emptyIcon}>💬</span>
+                <span className={styles.emptyIcon}><Icon name="message" size={48} /></span>
                 <span className={styles.emptyDesc}>No messages yet.</span>
               </div>
             ) : (
@@ -172,7 +173,7 @@ export function MessagesPage() {
       ) : (
         <div className={`${styles.chatArea} ${isMobile ? styles.hiddenMobile : ''}`}>
           <div className={styles.emptyState}>
-            <span className={styles.emptyIcon}>✉</span>
+            <span className={styles.emptyIcon}><Icon name="inbox" size={48} /></span>
             <span className={styles.emptyTitle}>Select a conversation</span>
             <span className={styles.emptyDesc}>Choose a conversation from the list to start chatting.</span>
           </div>
