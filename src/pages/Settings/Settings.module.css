@@ -66,72 +66,8 @@
 }
 
 /* ── Toggle Switch ───────────────────────────────── */
-.toggle {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.toggleInput {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.toggleTrack {
-  position: absolute;
-  inset: 0;
-  background: var(--color-border);
-  border-radius: var(--radius-full);
-  transition: background var(--transition-fast);
-}
-
-.toggleInput:checked + .toggleTrack {
-  background: var(--color-gold);
-}
-
-.toggleThumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  background: white;
-  border-radius: 50%;
-  transition: transform var(--transition-fast);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-}
-
-.toggleInput:checked ~ .toggleThumb {
-  transform: translateX(20px);
-}
-
 /* ── Select Dropdown ─────────────────────────────── */
-.select {
-  height: 36px;
-  padding: 0 var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  outline: none;
-  cursor: pointer;
-}
-
-.select:focus { border-color: var(--color-gold); }
-
 /* ── Danger Zone ─────────────────────────────────── */
-.dangerSection {
-  background: var(--color-surface-raised);
-  border: 1px solid rgba(244, 67, 54, 0.3);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
 .dangerBtn {
   display: flex;
   align-items: center;
@@ -150,9 +86,5 @@
 .dangerBtn:hover { background: var(--color-error-bg); }
 
 /* ── Version ─────────────────────────────────────── */
-.version {
-  text-align: center;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  padding: var(--space-4);
-}
+
+.link { color: var(--color-text-primary); text-decoration: none; min-height: 52px; }
