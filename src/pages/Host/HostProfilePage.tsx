@@ -5,6 +5,7 @@ import { useSavedProperties } from '../../hooks/useSavedProperties';
 import { getPropertiesByOwner } from '../../services/properties';
 import { PropertyCard } from '../../components/PropertyCard/PropertyCard';
 import { Icon, type IconName } from '../../components/Icon/Icon';
+import { UserSafety } from '../../components/Safety/UserSafety';
 import { whatsappNumber } from '../../utils/phone';
 import type { Property } from '../../types/property';
 import styles from './Host.module.css';
@@ -116,6 +117,8 @@ export function HostProfilePage() {
           </div>
         )}
       </section>
+
+      {!own && Number.isInteger(hostId) && <UserSafety key={hostId} userId={hostId} name={name} />}
 
       {failed ? (
         <div className={styles.center} role="alert">

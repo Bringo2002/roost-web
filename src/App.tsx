@@ -23,6 +23,7 @@ import { MyInspectionsPage } from './pages/Inspections/MyInspectionsPage';
 import { PrivacyPolicyPage } from './pages/Legal/PrivacyPolicyPage';
 import { DeleteAccountPage } from './pages/Legal/DeleteAccountPage';
 import { VerificationCenterPage } from './pages/Verification/VerificationCenterPage';
+import { BlockedUsersPage } from './pages/Blocked/BlockedUsersPage';
 import { HostProfilePage } from './pages/Host/HostProfilePage';
 import { EndorsementPage } from './pages/Endorsement/EndorsementPage';
 
@@ -60,6 +61,7 @@ export function App() {
             <Route path="hosting/edit/:id" element={<ListPropertyPage />} />
             <Route path="hosting/new" element={<ListingIntroPage />} />
             <Route path="hosting/verification" element={<VerificationCenterPage />} />
+            <Route path="blocked-users" element={<BlockedUsersPage />} />
             <Route path="hosts/:id" element={<HostProfilePage />} />
             <Route path="endorse" element={<EndorsementPage />} />
             <Route path="settings" element={<SettingsPage />} />

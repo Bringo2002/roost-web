@@ -292,6 +292,9 @@ export function ProfilePage() {
         <button type="button" className={styles.submitBtn} onClick={() => navigate(`/hosts/${user.id}`)}>
           View public profile
         </button>
+        <button type="button" className={styles.submitBtn} onClick={() => navigate('/blocked-users')}>
+          Blocked users
+        </button>
       </div>
 
       {/* ── Logout Section ── */}
